@@ -35,7 +35,7 @@ button:disabled { opacity: .5; cursor: default; }
 .mode { padding: 7px 9px; border: 1px solid #b9c7b5; border-radius: 999px; color: #31513a; background: #edf4e9; font-size: .67rem; font-weight: 800; letter-spacing: .08em; white-space: nowrap; }
 
 .work-nav { display: flex; gap: 7px; margin-top: 18px; padding: 5px; border: 1px solid var(--line); border-radius: 13px; background: rgba(255,255,255,.6); }
-.work-nav button { flex: 1; min-height: 44px; border: 0; border-radius: 9px; background: transparent; color: var(--muted); font-weight: 750; }
+.work-nav button { flex: 1; min-width: 0; min-height: 44px; border: 0; border-radius: 9px; background: transparent; color: var(--muted); font-weight: 750; }
 .work-nav button.active { background: var(--ink); color: #fff; }
 .work-nav button span { display: inline-grid; place-items: center; min-width: 22px; height: 22px; margin-left: 4px; border-radius: 999px; background: rgba(255,255,255,.16); font-size: .72rem; }
 
@@ -248,6 +248,10 @@ footer { max-width: 600px; margin: 38px auto 0; color: var(--muted); font-size: 
   .location-form { grid-template-columns: 1fr; }
   .location-actions { flex-direction: column; }
   .location-actions button { width: 100%; }
+}
+
+@media (min-width: 761px) {
+  .primary-action, .secondary-action, .work-nav button, .status h2, .pattern-label, .pattern-total { white-space: nowrap; }
 }
 
 /* Arizona risk map (Plan ahead) */
