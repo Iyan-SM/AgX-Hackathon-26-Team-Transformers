@@ -8,18 +8,25 @@ import { ManualReadingForm } from "./components/ManualReadingForm";
 import { StatusCard } from "./components/StatusCard";
 import { LocationForm } from "./components/LocationForm";
 import { ForecastTable } from "./components/ForecastTable";
+import { RiskMap } from "./components/RiskMap";
 import { LogTable } from "./log/LogTable";
 import { loadLog, saveLog, withRecordInfo, type LoggedEntry } from "./log/log";
 import { getForecast, type Forecast } from "./log/openMeteo";
+import { locationText } from "./log/place";
 
-const DEMO_LOCATION = { lat: 38.5449, lon: -121.7405 };
-type View = "check" | "records";
+const DEMO_LOCATION = { lat: 33.453, lon: -112.0715 }; // Phoenix, so it shows on the Arizona map
+type View = "check" | "plan" | "records";
 
 const VIEW_COPY: Record<View, { eyebrow: string; title: string; description: string }> = {
   check: {
     eyebrow: "COMBINED ORCHARD CHECK · SPRAY NOW OR WAIT",
     title: "One decision from field and forecast.",
     description: "Choose the orchard location, then enter readings from 5 ft and 30 ft. We combine both signals into one clear action.",
+  },
+  plan: {
+    eyebrow: "PLAN AHEAD",
+    title: "Find a better spray window.",
+    description: "Use forecast-model data and the statewide map to plan when and where to spray, then confirm with on-site readings.",
   },
   records: {
     eyebrow: "SPRAY RECORDS",
@@ -32,6 +39,7 @@ export default function App() {
   const [view, setView] = useState<View>("check");
   const [entries, setEntries] = useState<LoggedEntry[]>(loadLog);
   const [forecast, setForecast] = useState<Forecast | null>(null);
+  const [selectedLocation, setSelectedLocation] = useState<{ lat: number; lon: number } | null>(null);
   const [fieldResult, setFieldResult] = useState<{ id?: string; entry: LogEntry } | null>(null);
   const [forecastInfluenced, setForecastInfluenced] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -57,6 +65,7 @@ export default function App() {
   }
 
   async function loadForecast(lat: number, lon: number) {
+    setSelectedLocation({ lat, lon });
     setLoading(true);
     setError("");
     setForecast(null);
@@ -121,6 +130,7 @@ export default function App() {
 
       <nav className="work-nav" aria-label="Main sections">
         <button className={view === "check" ? "active" : ""} aria-current={view === "check" ? "page" : undefined} onClick={() => navigate("check")}>Field check</button>
+        <button className={view === "plan" ? "active" : ""} aria-current={view === "plan" ? "page" : undefined} onClick={() => navigate("plan")}>Plan ahead</button>
         <button className={view === "records" ? "active" : ""} aria-current={view === "records" ? "page" : undefined} onClick={() => navigate("records")}>Records <span>{entries.length}</span></button>
       </nav>
 
@@ -140,10 +150,10 @@ export default function App() {
               </div>
               <p>The location outlook adds nearby model conditions and upcoming changes to the field decision.</p>
             </div>
-            <LocationForm initial={DEMO_LOCATION} loading={loading} onSubmit={loadForecast} onError={setError} />
+            <LocationForm initial={DEMO_LOCATION} selected={selectedLocation} loading={loading} onSubmit={loadForecast} onError={setError} />
             {loading && <p className="location-status" role="status">Loading location outlook…</p>}
             {!loading && forecast && (
-              <p className="location-status ready"><strong>Location ready</strong> · {forecast.location.lat.toFixed(4)}, {forecast.location.lon.toFixed(4)} · Model updated {new Date(forecast.fetchedAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}</p>
+              <p className="location-status ready"><strong>Location ready</strong> · {locationText(forecast.location)} · Model updated {new Date(forecast.fetchedAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}</p>
             )}
           </section>
           {error && <p className="form-error" role="alert">{error}</p>}
@@ -189,10 +199,36 @@ export default function App() {
                 >
                   {savedReadingTime === fieldResult.entry.reading.time ? "Saved to record" : "Save decision to record"}
                 </button>
+                <button className="secondary-action" onClick={() => navigate("plan")}>Plan a better window</button>
               </div>
               <p className="save-message" aria-live="polite">{saveMessage}</p>
               {forecast && <ForecastTable forecast={forecast} influencedDecision={forecastInfluenced} />}
             </div>
+          )}
+        </div>
+      )}
+
+      {view === "plan" && (
+        <div className="view-stack">
+          <section className="location-panel" aria-labelledby="plan-location-heading">
+            <div className="panel-heading">
+              <div>
+                <p className="section-kicker">FORECAST LOCATION</p>
+                <h2 id="plan-location-heading">Choose where to plan</h2>
+              </div>
+              <p>Forecasts help identify a possible window; they do not replace an on-site check.</p>
+            </div>
+            <LocationForm initial={DEMO_LOCATION} selected={selectedLocation} loading={loading} onSubmit={loadForecast} onError={setError} />
+          </section>
+          <RiskMap onPick={loadForecast} marker={forecast?.location ?? selectedLocation} />
+          {error && <p className="form-error" role="alert">{error}</p>}
+          {loading && <section className="empty-state"><p>Loading forecast-model conditions…</p></section>}
+          {!loading && forecast && <ForecastTable forecast={forecast} mode="plan" />}
+          {!loading && !forecast && (
+            <section className="empty-state">
+              <span aria-hidden="true">⌖</span>
+              <p>Use your location, the Phoenix demo location, or tap the map to view upcoming conditions.</p>
+            </section>
           )}
         </div>
       )}

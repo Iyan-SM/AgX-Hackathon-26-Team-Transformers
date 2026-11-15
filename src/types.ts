@@ -17,7 +17,7 @@ export type Source = "forecast" | "manual" | "simulated";
 export type Reading = {
   time: string; // ISO timestamp
   source: Source;
-  location?: { lat: number; lon: number };
+  location?: { lat: number; lon: number; place?: string }; // place: approximate name, e.g. "Near Davis, California"
   lower: Level;
   upper: Level;
 };

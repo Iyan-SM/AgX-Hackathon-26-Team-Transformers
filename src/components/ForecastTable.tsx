@@ -1,6 +1,7 @@
 import type { Forecast } from "../log/openMeteo";
 import { getLocationSignal } from "../engine/combine";
 import { riskLabel } from "./riskLabels";
+import { locationText } from "../log/place";
 
 const fmtHour = (iso: string) =>
   new Date(iso).toLocaleString([], { weekday: "short", hour: "numeric" });
@@ -8,7 +9,15 @@ const fmtHour = (iso: string) =>
 const fmtDateTime = (iso: string) =>
   new Date(iso).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
 
-export function ForecastTable({ forecast, influencedDecision }: { forecast: Forecast; influencedDecision: boolean }) {
+type Props = {
+  forecast: Forecast;
+  // "decision": shown under a field decision. "plan": the Plan ahead tab, no decision yet.
+  mode?: "decision" | "plan";
+  influencedDecision?: boolean;
+};
+
+export function ForecastTable({ forecast, mode = "decision", influencedDecision = false }: Props) {
+  const planning = mode === "plan";
   const next = forecast.windows[0];
   const rows = forecast.hours.slice(0, 24);
   const timeline = rows.slice(0, 12);
@@ -18,20 +27,22 @@ export function ForecastTable({ forecast, influencedDecision }: { forecast: Fore
 
   return (
     <section className="forecast" aria-labelledby="forecast-heading">
-      <div className={currentRisk ? "forecast-signal risk" : "forecast-signal clear"} role="note">
+      {!planning && <div className={currentRisk ? "forecast-signal risk" : "forecast-signal clear"} role="note">
         <div>
           <p className="section-kicker">LOCATION INPUT</p>
           <strong>{currentRisk ? "Model risk detected" : "Model outlook clear"}</strong>
           <span>{influencedDecision ? "This location signal changed the field result from GO to WAIT." : currentRisk ? "This supports a cautious decision; field measurements still control." : "No additional model risk was added to the field decision."}</span>
         </div>
-      </div>
+      </div>}
 
       <div className="forecast-heading">
         <div>
-          <p className="section-kicker">MODEL-BASED SUPPORT</p>
-          <h2 id="forecast-heading">Location outlook used in this decision</h2>
+          <p className="section-kicker">{planning ? "MODEL-BASED PLANNING" : "MODEL-BASED SUPPORT"}</p>
+          <h2 id="forecast-heading">{planning ? "Upcoming conditions" : "Location outlook used in this decision"}</h2>
         </div>
-        <p>Updated {fmtDateTime(forecast.fetchedAt)} · {forecast.location.lat.toFixed(4)}, {forecast.location.lon.toFixed(4)}</p>
+        <p title={`${forecast.location.lat.toFixed(4)}, ${forecast.location.lon.toFixed(4)}`}>
+          Updated {fmtDateTime(forecast.fetchedAt)} · {locationText(forecast.location)}
+        </p>
       </div>
 
       <div className={next ? "safe-window" : "safe-window unavailable"}>
