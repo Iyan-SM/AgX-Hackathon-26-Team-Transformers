@@ -81,7 +81,12 @@ export function LogTable({ entries, onClear }: { entries: LoggedEntry[]; onClear
                       <tr className="detail">
                         <td colSpan={7}>
                           {v.reasons.length ? (
-                            <ul>{v.reasons.map((x) => <li key={x.rule}><strong>{riskLabel(x.rule)}:</strong> {x.message}</li>)}</ul>
+                            <ul>{v.reasons.map((x) => {
+                              // Some messages already start with the label ("Temperature inversion: ..."); don't say it twice.
+                              const label = riskLabel(x.rule);
+                              const text = x.message.startsWith(label) ? x.message.slice(label.length).replace(/^[:\s]+/, "") : x.message;
+                              return <li key={x.rule}><strong>{label}:</strong> {text}</li>;
+                            })}</ul>
                           ) : (
                             <p>No drift-risk conditions detected.</p>
                           )}
