@@ -2,13 +2,30 @@ import type { Level, Reading, Status, Verdict } from "../types";
 
 const ICON: Record<Status, string> = { GO: "✓", CAUTION: "!", STOP: "✕" };
 const WORD: Record<Status, string> = { GO: "Go", CAUTION: "Caution", STOP: "Stop" };
+const ACTION: Record<Status, string> = {
+  GO: "Conditions are within your configured limits.",
+  CAUTION: "Pause and review conditions before spraying.",
+  STOP: "Do not spray under these conditions.",
+};
+
+function compassDirection(degrees: number): string {
+  const directions = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
+  return directions[Math.round(degrees / 45) % directions.length];
+}
 
 function LevelBox({ level }: { level: Level }) {
   return (
     <div className="level">
-      <strong>{level.heightFt} ft</strong>
-      <span>{level.tempF}°F</span>
-      <span>{level.windMph} mph from {level.windDirDeg}°</span>
+      <div className="height-label">
+        <span className="sensor-dot" aria-hidden="true" />
+        <strong>{level.heightFt} ft</strong>
+        <span>sensor</span>
+      </div>
+      <div className="measurements">
+        <div><span>Temperature</span><strong>{level.tempF}°F</strong></div>
+        <div><span>Wind</span><strong>{level.windMph} mph</strong></div>
+        <div><span>From</span><strong>{compassDirection(level.windDirDeg)} <small>({level.windDirDeg}°)</small></strong></div>
+      </div>
     </div>
   );
 }
@@ -16,30 +33,49 @@ function LevelBox({ level }: { level: Level }) {
 export function StatusCard({ reading, verdict }: { reading: Reading; verdict: Verdict }) {
   const missed = verdict.groundOnlyStatus !== verdict.status;
   return (
-    <section>
+    <section className="decision" aria-live="polite">
       <div className={`status ${verdict.status}`}>
-        <span className="icon" aria-hidden="true">{ICON[verdict.status]}</span>
-        <span>{WORD[verdict.status]}</span>
+        <div className="status-symbol" aria-hidden="true">{ICON[verdict.status]}</div>
+        <div>
+          <p className="section-kicker">SPRAY DECISION</p>
+          <h2>{WORD[verdict.status]}</h2>
+          <p>{ACTION[verdict.status]}</p>
+        </div>
       </div>
 
-      {verdict.reasons.length === 0 ? (
-        <p>No drift-risk conditions detected at either height.</p>
-      ) : (
-        <ul className="reasons">
-          {verdict.reasons.map((r) => <li key={r.rule + r.message}>{r.message}</li>)}
-        </ul>
-      )}
+      <div className="decision-body">
+        <div className="reason-panel">
+          <p className="section-kicker">WHY THIS DECISION</p>
+          {verdict.reasons.length === 0 ? (
+            <p className="clear-message">No drift-risk conditions were detected at either height.</p>
+          ) : (
+            <ul className="reasons">
+              {verdict.reasons.map((r) => <li key={r.rule + r.message}>{r.message}</li>)}
+            </ul>
+          )}
+        </div>
 
-      <div className="levels">
-        <LevelBox level={reading.upper} />
-        <LevelBox level={reading.lower} />
+        <div className="sensor-panel">
+          <div className="sensor-panel-heading">
+            <div>
+              <p className="section-kicker">TWO-HEIGHT VIEW</p>
+              <h3>Conditions through the canopy</h3>
+            </div>
+            <time dateTime={reading.time}>Updated {new Date(reading.time).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}</time>
+          </div>
+          <div className="levels">
+            <LevelBox level={reading.upper} />
+            <div className="height-connector" aria-hidden="true"><span>above canopy</span></div>
+            <LevelBox level={reading.lower} />
+          </div>
+        </div>
+
+        <aside className={missed ? "compare missed" : "compare"}>
+          <p className="section-kicker">SINGLE-STATION CHECK</p>
+          <p>A ground-only station would say <span className={`pill ${verdict.groundOnlyStatus}`}>{verdict.groundOnlyStatus}</span>.</p>
+          <strong>{missed ? "Your two-height view caught a risk above the trees." : "The two-height view agrees with the ground station."}</strong>
+        </aside>
       </div>
-
-      <p className={missed ? "compare missed" : "compare"}>
-        A single ground station would say:{" "}
-        <span className={`pill ${verdict.groundOnlyStatus}`}>{verdict.groundOnlyStatus}</span>
-        {missed && " — it cannot see what is happening above the trees."}
-      </p>
     </section>
   );
 }
