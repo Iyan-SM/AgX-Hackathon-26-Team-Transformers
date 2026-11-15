@@ -1,32 +1,22 @@
 import { Fragment, useState } from "react";
-import type { Level, Status } from "../types";
-import { downloadCsv, loadInfo, saveInfo, type LoggedEntry, type RecordInfo } from "./log";
+import type { Level, Source, Status } from "../types";
+import { riskLabel } from "../components/riskLabels";
+import { downloadCsv, type LoggedEntry } from "./log";
 import "./log.css";
 
 type Filter = Status | "ALL";
 const FILTERS: Filter[] = ["ALL", "STOP", "CAUTION", "GO"];
 const LABEL: Record<Filter, string> = { ALL: "All", STOP: "Stop", CAUTION: "Caution", GO: "Go" };
-const FIELDS: { key: keyof RecordInfo; label: string; placeholder: string }[] = [
-  { key: "applicator", label: "Applicator", placeholder: "Name" },
-  { key: "block", label: "Orchard block", placeholder: "e.g. Block 4 almonds" },
-  { key: "product", label: "Product", placeholder: "Pesticide name" },
-];
+const SOURCE_LABEL: Record<Source, string> = { manual: "Field", simulated: "Demo", forecast: "Forecast" };
 
 function levelText(l: Level): string {
-  return `${l.heightFt} ft: ${l.tempF}°F, ${l.windMph} mph from ${l.windDirDeg}°`;
+  const windAt = l.windHeightFt && l.windHeightFt !== l.heightFt ? ` at ${l.windHeightFt} ft` : "";
+  return `${l.heightFt} ft: ${l.tempF}°F, ${l.windMph} mph${windAt} from ${l.windDirDeg}°`;
 }
 
 export function LogTable({ entries, onClear }: { entries: LoggedEntry[]; onClear: () => void }) {
   const [filter, setFilter] = useState<Filter>("ALL");
   const [openId, setOpenId] = useState<string | null>(null);
-  const [info, setInfo] = useState<RecordInfo>(loadInfo);
-
-  function editInfo(key: keyof RecordInfo, value: string) {
-    const next = { ...info, [key]: value };
-    setInfo(next);
-    saveInfo(next);
-  }
-
   function clearAll() {
     if (confirm(`Delete all ${entries.length} records? This can't be undone. Download the CSV first if you need it.`)) {
       onClear();
@@ -47,16 +37,6 @@ export function LogTable({ entries, onClear }: { entries: LoggedEntry[]; onClear
         <button onClick={clearAll} disabled={!entries.length}>Clear</button>
       </div>
 
-      <fieldset className="record-info">
-        <legend>Added to each new reading</legend>
-        {FIELDS.map((f) => (
-          <label key={f.key}>
-            {f.label}
-            <input value={info[f.key]} placeholder={f.placeholder} onChange={(e) => editInfo(f.key, e.target.value)} />
-          </label>
-        ))}
-      </fieldset>
-
       <div className="filters" role="group" aria-label="Filter by status">
         {FILTERS.map((f) => (
           <button key={f} aria-pressed={filter === f} className={filter === f ? "active" : ""} onClick={() => setFilter(f)}>
@@ -76,32 +56,32 @@ export function LogTable({ entries, onClear }: { entries: LoggedEntry[]; onClear
               </tr>
             </thead>
             <tbody>
-              {rows.map(({ entry: { reading: r, verdict: v, info: rec }, id }) => {
+              {rows.map(({ entry: { reading: r, verdict: v, info: rec, recordedAt }, id }) => {
                 const open = openId === id;
                 const missed = v.groundOnlyStatus !== v.status;
                 return (
                   <Fragment key={id}>
-                    <tr className={open ? "open" : ""}>
-                      <td>
+                    <tr className={open ? "record-row open" : "record-row"}>
+                      <td data-label="Recorded">
                         <button className="row-toggle" aria-expanded={open} onClick={() => setOpenId(open ? null : id)}>
-                          <span aria-hidden="true">{open ? "▾" : "▸"}</span> {new Date(r.time).toLocaleString()}
+                          <span aria-hidden="true">{open ? "▾" : "▸"}</span> {new Date(recordedAt ?? r.time).toLocaleString()}
                         </button>
                       </td>
-                      <td>{r.source === "forecast" ? "Forecast" : "Simulated"}</td>
-                      <td><span className={`pill ${v.status}`}>{v.status}</span></td>
-                      <td>
+                      <td data-label="Source">{SOURCE_LABEL[r.source]}</td>
+                      <td data-label="Status"><span className={`pill ${v.status}`}>{v.status}</span></td>
+                      <td data-label="Ground only">
                         <span className={`pill ${v.groundOnlyStatus}`}>{v.groundOnlyStatus}</span>
                         {missed && <span className="missed-flag" title="A single ground station would have missed this"> missed</span>}
                       </td>
-                      <td>{r.lower.tempF}° / {r.upper.tempF}°F</td>
-                      <td>{r.lower.windMph} / {r.upper.windMph} mph</td>
-                      <td>{rec?.block || "—"}</td>
+                      <td data-label="Temperature">{r.lower.tempF}° / {r.upper.tempF}°F</td>
+                      <td data-label="Wind">{r.lower.windMph} / {r.upper.windMph} mph</td>
+                      <td data-label="Block">{rec?.block || "—"}</td>
                     </tr>
                     {open && (
                       <tr className="detail">
                         <td colSpan={7}>
                           {v.reasons.length ? (
-                            <ul>{v.reasons.map((x) => <li key={x.rule}><strong>{x.severity}:</strong> {x.message}</li>)}</ul>
+                            <ul>{v.reasons.map((x) => <li key={x.rule}><strong>{riskLabel(x.rule)}:</strong> {x.message}</li>)}</ul>
                           ) : (
                             <p>No drift-risk conditions detected.</p>
                           )}
@@ -109,6 +89,7 @@ export function LogTable({ entries, onClear }: { entries: LoggedEntry[]; onClear
                           <p>
                             Applicator: {rec?.applicator || "—"} · Product: {rec?.product || "—"}
                           </p>
+                          {r.source === "forecast" && <p>Forecast hour: {new Date(r.time).toLocaleString()}</p>}
                         </td>
                       </tr>
                     )}

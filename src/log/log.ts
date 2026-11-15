@@ -3,7 +3,7 @@ import type { LogEntry } from "../types";
 // Extra spray-record details. Kept here (not in types.ts) so the log branch
 // doesn't change the shared contract.
 export type RecordInfo = { applicator: string; block: string; product: string };
-export type LoggedEntry = LogEntry & { info?: RecordInfo };
+export type LoggedEntry = LogEntry & { info?: RecordInfo; recordedAt?: string };
 
 const LOG_KEY = "spray-or-wait-log";
 const INFO_KEY = "spray-or-wait-record-info";
@@ -35,7 +35,7 @@ export const saveInfo = (info: RecordInfo): void => write(INFO_KEY, info);
 
 // Stamps a new entry with the record details currently filled in.
 export function withRecordInfo(entry: LogEntry): LoggedEntry {
-  return { ...entry, info: loadInfo() };
+  return { ...entry, info: loadInfo(), recordedAt: new Date().toISOString() };
 }
 
 function cell(value: string | number): string {
@@ -45,15 +45,15 @@ function cell(value: string | number): string {
 
 export function toCsv(entries: LoggedEntry[]): string {
   const header = [
-    "time", "source", "lat", "lon", "applicator", "block", "product",
+    "recorded_at", "reading_time", "source", "lat", "lon", "applicator", "block", "product",
     "status", "single_station_status",
     "lower_height_ft", "lower_temp_f", "lower_wind_mph", "lower_dir_deg",
     "upper_height_ft", "upper_temp_f", "upper_wind_mph", "upper_dir_deg",
     "triggers", "reasons",
   ].join(",");
-  const rows = entries.map(({ reading: r, verdict: v, info }) =>
+  const rows = entries.map(({ reading: r, verdict: v, info, recordedAt }) =>
     [
-      r.time, r.source, r.location?.lat ?? "", r.location?.lon ?? "", info?.applicator ?? "", info?.block ?? "", info?.product ?? "",
+      recordedAt ?? r.time, r.time, r.source, r.location?.lat ?? "", r.location?.lon ?? "", info?.applicator ?? "", info?.block ?? "", info?.product ?? "",
       v.status, v.groundOnlyStatus,
       r.lower.heightFt, r.lower.tempF, r.lower.windMph, r.lower.windDirDeg,
       r.upper.heightFt, r.upper.tempF, r.upper.windMph, r.upper.windDirDeg,

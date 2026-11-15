@@ -3,7 +3,7 @@ import type { Level, Reading, Status, Verdict } from "../types";
 const ICON: Record<Status, string> = { GO: "✓", CAUTION: "!", STOP: "✕" };
 const WORD: Record<Status, string> = { GO: "Go", CAUTION: "Caution", STOP: "Stop" };
 const ACTION: Record<Status, string> = {
-  GO: "Conditions are within your configured limits.",
+  GO: "No configured drift-risk trigger was detected. Confirm the label and field conditions.",
   CAUTION: "Pause and review conditions before spraying.",
   STOP: "Do not spray under these conditions.",
 };
@@ -20,7 +20,7 @@ function LevelBox({ level, source }: { level: Level; source: Reading["source"] }
       <div className="height-label">
         <span className="sensor-dot" aria-hidden="true" />
         <strong>{level.heightFt} ft</strong>
-        <span>{source === "forecast" ? "model" : "sensor"}</span>
+        <span>{source === "forecast" ? "model" : source === "manual" ? "field" : "demo"}</span>
       </div>
       <div className="measurements">
         <div><span>Temperature</span><strong>{level.tempF}°F</strong></div>
@@ -32,6 +32,7 @@ function LevelBox({ level, source }: { level: Level; source: Reading["source"] }
 }
 
 function sourceLabel(r: Reading): string {
+  if (r.source === "manual") return "On-site field reading";
   if (r.source === "simulated") return "Simulated sensor reading";
   const hour = new Date(r.time).toLocaleString([], { weekday: "short", hour: "numeric" });
   return `Forecast model, ${hour}`;
@@ -69,7 +70,7 @@ export function StatusCard({ reading, verdict }: { reading: Reading; verdict: Ve
               <p className="section-kicker">TWO-HEIGHT VIEW</p>
               <h3>Conditions through the canopy</h3>
             </div>
-            <time dateTime={reading.time}>Updated {new Date(reading.time).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}</time>
+            <time dateTime={reading.time}>{reading.source === "forecast" ? "Forecast for" : "Read at"} {new Date(reading.time).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}</time>
           </div>
           <div className="levels">
             <LevelBox level={reading.upper} source={reading.source} />

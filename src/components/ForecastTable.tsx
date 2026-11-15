@@ -1,54 +1,76 @@
 import type { Forecast } from "../log/openMeteo";
+import { riskLabel } from "./riskLabels";
 
-const fmtTime = (iso: string) =>
+const fmtHour = (iso: string) =>
   new Date(iso).toLocaleString([], { weekday: "short", hour: "numeric" });
+
+const fmtDateTime = (iso: string) =>
+  new Date(iso).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
 
 export function ForecastTable({ forecast }: { forecast: Forecast }) {
   const next = forecast.windows[0];
   const rows = forecast.hours.slice(0, 24);
+  const timeline = rows.slice(0, 12);
   const first = rows[0]?.reading;
 
   return (
-    <section className="forecast">
-      <h2>Next 24 hours</h2>
-
-      <p className="window">
-        {next ? (
-          <>Next safe window: <strong>{fmtTime(next.start)} – {fmtTime(next.end)}</strong> ({next.hours} h).</>
-        ) : (
-          <>No safe window in the next {forecast.hours.length} hours.</>
-        )}
-      </p>
-
-      <div className="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Hour</th><th>Status</th><th>Ground only</th>
-              <th>Temp {first?.lower.heightFt}/{first?.upper.heightFt} ft</th>
-              <th>Wind low/high</th><th>Triggered by</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map(({ reading: r, verdict: v }) => (
-              <tr key={r.time}>
-                <td>{fmtTime(r.time)}</td>
-                <td><span className={`pill ${v.status}`}>{v.status}</span></td>
-                <td><span className={`pill ${v.groundOnlyStatus}`}>{v.groundOnlyStatus}</span></td>
-                <td>{r.lower.tempF}° / {r.upper.tempF}°F</td>
-                <td>{r.lower.windMph} / {r.upper.windMph} mph</td>
-                <td>{v.reasons.map((x) => x.rule).join(", ") || "none"}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+    <section className="forecast" aria-labelledby="forecast-heading">
+      <div className="forecast-heading">
+        <div>
+          <p className="section-kicker">MODEL-BASED PLANNING</p>
+          <h2 id="forecast-heading">Upcoming conditions</h2>
+        </div>
+        <p>Updated {fmtDateTime(forecast.fetchedAt)} · {forecast.location.lat.toFixed(4)}, {forecast.location.lon.toFixed(4)}</p>
       </div>
 
-      <p className="note">
-        Weather-model forecast from Open-Meteo: temperature at 2 m (7 ft) and 80 m (262 ft),
-        wind at 10 m (33 ft) and 80 m. Inversions count only when the upper level is at least
-        1°F warmer. Model data can miss conditions at your field, so confirm with an
-        on-site reading before spraying.
+      <div className={next ? "safe-window" : "safe-window unavailable"}>
+        <span className="safe-window-label">NEXT POSSIBLE GO WINDOW</span>
+        {next ? (
+          <strong>{fmtHour(next.start)} – {fmtHour(next.end)} <small>{next.hours} hour{next.hours === 1 ? "" : "s"}</small></strong>
+        ) : (
+          <strong>No GO window in the next {forecast.hours.length} hours</strong>
+        )}
+        <p>Confirm conditions with on-site readings before spraying.</p>
+      </div>
+
+      <div className="timeline" aria-label="Next 12 forecast hours">
+        {timeline.map(({ reading, verdict }) => (
+          <div className={`timeline-hour ${verdict.status}`} key={reading.time}>
+            <span>{new Date(reading.time).toLocaleTimeString([], { hour: "numeric" })}</span>
+            <strong>{verdict.status}</strong>
+          </div>
+        ))}
+      </div>
+
+      <details className="forecast-details">
+        <summary>View 24-hour model details</summary>
+        <div className="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Hour</th><th>Status</th><th>Ground only</th>
+                <th>Temp {first?.lower.heightFt}/{first?.upper.heightFt} ft</th>
+                <th>Wind low/high</th><th>Triggered by</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map(({ reading, verdict }) => (
+                <tr key={reading.time}>
+                  <td>{fmtHour(reading.time)}</td>
+                  <td><span className={`pill ${verdict.status}`}>{verdict.status}</span></td>
+                  <td><span className={`pill ${verdict.groundOnlyStatus}`}>{verdict.groundOnlyStatus}</span></td>
+                  <td>{reading.lower.tempF}° / {reading.upper.tempF}°F</td>
+                  <td>{reading.lower.windMph} / {reading.upper.windMph} mph</td>
+                  <td>{verdict.reasons.map((reason) => riskLabel(reason.rule)).join(", ") || "None"}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </details>
+
+      <p className="model-note">
+        Planning estimate from Open-Meteo—not an on-site safety reading. It compares temperature at approximately 7 ft and 262 ft, with wind at approximately 33 ft and 262 ft. Orchard conditions may differ.
       </p>
     </section>
   );
