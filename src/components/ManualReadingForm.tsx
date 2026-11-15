@@ -22,6 +22,7 @@ function NumericField({
   max,
   step,
   suffix,
+  placeholder,
 }: {
   id: string;
   label: string;
@@ -31,6 +32,7 @@ function NumericField({
   max?: number;
   step: number;
   suffix: string;
+  placeholder: string;
 }) {
   return (
     <label htmlFor={id}>
@@ -44,6 +46,7 @@ function NumericField({
           min={min}
           max={max}
           step={step}
+          placeholder={placeholder}
           required
           onChange={(event) => onChange(event.target.value)}
         />
@@ -99,26 +102,28 @@ export function ManualReadingForm({ onAnalyze }: { onAnalyze: (reading: Reading)
     <form className="reading-form" onSubmit={submit}>
       <div className="panel-heading">
         <div>
-          <p className="section-kicker">STEP 2</p>
-          <h2>Enter field readings</h2>
+          <p className="section-kicker">STEP 1 · REQUIRED</p>
+          <h2>Enter two-height readings</h2>
         </div>
-        <p>Use readings taken at the same time at approximately 5 ft and 30 ft.</p>
+        <p>Use measurements taken at the same time. Do not mix readings from different times.</p>
       </div>
 
       <div className="reading-levels">
         <fieldset>
-          <legend><strong>5 ft</strong> · lower sensor</legend>
-          <NumericField id="lower-temp" label="Temperature" value={values.lowerTemp} onChange={(value) => edit("lowerTemp", value)} step={0.1} suffix="°F" />
-          <NumericField id="lower-wind" label="Wind speed" value={values.lowerWind} onChange={(value) => edit("lowerWind", value)} min={0} step={0.1} suffix="mph" />
-          <NumericField id="lower-dir" label="Wind from" value={values.lowerDir} onChange={(value) => edit("lowerDir", value)} min={0} max={360} step={1} suffix="°" />
+          <legend><strong>5 ft</strong> · near the crop</legend>
+          <NumericField id="lower-temp" label="Temperature" value={values.lowerTemp} onChange={(value) => edit("lowerTemp", value)} step={0.1} suffix="°F" placeholder="72.5" />
+          <NumericField id="lower-wind" label="Wind speed" value={values.lowerWind} onChange={(value) => edit("lowerWind", value)} min={0} step={0.1} suffix="mph" placeholder="5.0" />
+          <NumericField id="lower-dir" label="Wind from" value={values.lowerDir} onChange={(value) => edit("lowerDir", value)} min={0} max={360} step={1} suffix="°" placeholder="270" />
         </fieldset>
         <fieldset>
-          <legend><strong>30 ft</strong> · upper sensor</legend>
-          <NumericField id="upper-temp" label="Temperature" value={values.upperTemp} onChange={(value) => edit("upperTemp", value)} step={0.1} suffix="°F" />
-          <NumericField id="upper-wind" label="Wind speed" value={values.upperWind} onChange={(value) => edit("upperWind", value)} min={0} step={0.1} suffix="mph" />
-          <NumericField id="upper-dir" label="Wind from" value={values.upperDir} onChange={(value) => edit("upperDir", value)} min={0} max={360} step={1} suffix="°" />
+          <legend><strong>30 ft</strong> · above the canopy</legend>
+          <NumericField id="upper-temp" label="Temperature" value={values.upperTemp} onChange={(value) => edit("upperTemp", value)} step={0.1} suffix="°F" placeholder="71.0" />
+          <NumericField id="upper-wind" label="Wind speed" value={values.upperWind} onChange={(value) => edit("upperWind", value)} min={0} step={0.1} suffix="mph" placeholder="6.0" />
+          <NumericField id="upper-dir" label="Wind from" value={values.upperDir} onChange={(value) => edit("upperDir", value)} min={0} max={360} step={1} suffix="°" placeholder="280" />
         </fieldset>
       </div>
+
+      <p className="direction-help"><strong>Wind direction:</strong> 0° North · 90° East · 180° South · 270° West</p>
 
       {error && <p className="form-error" role="alert">{error}</p>}
       <button className="primary-action" type="submit">Get spray decision</button>

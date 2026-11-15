@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { LogEntry, Reading } from "./types";
 import { evaluate } from "./engine/evaluate";
 import { SCENARIOS, type Scenario } from "./data/scenarios";
@@ -41,8 +41,18 @@ export default function App() {
   const [error, setError] = useState("");
   const [saveMessage, setSaveMessage] = useState("");
   const [savedReadingTime, setSavedReadingTime] = useState<string | null>(null);
+  const decisionRef = useRef<HTMLDivElement>(null);
 
   const copy = VIEW_COPY[view];
+
+  useEffect(() => {
+    if (!fieldResult) return;
+    requestAnimationFrame(() => {
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      decisionRef.current?.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+      decisionRef.current?.focus({ preventScroll: true });
+    });
+  }, [fieldResult]);
 
   function update(next: LoggedEntry[]) {
     setEntries(next);
@@ -115,10 +125,11 @@ export default function App() {
 
       {view === "check" && (
         <div className="view-stack">
-          <ApplicationSetup />
           <section className="reading-panel" aria-label="Field reading entry">
             <ManualReadingForm onAnalyze={(reading) => analyzeReading(reading)} />
           </section>
+
+          <ApplicationSetup />
 
           <details className="demo-box">
             <summary>No sensors available? Use hackathon demo data</summary>
@@ -143,8 +154,8 @@ export default function App() {
             </div>
           </details>
 
-          {fieldResult ? (
-            <>
+          {fieldResult && (
+            <div className="decision-result" ref={decisionRef} tabIndex={-1} aria-label="Spray decision result">
               <StatusCard reading={fieldResult.entry.reading} verdict={fieldResult.entry.verdict} />
               <div className="decision-actions">
                 <button
@@ -157,12 +168,7 @@ export default function App() {
                 <button className="secondary-action" onClick={() => navigate("plan")}>Check location forecast</button>
               </div>
               <p className="save-message" aria-live="polite">{saveMessage}</p>
-            </>
-          ) : (
-            <section className="empty-state">
-              <span aria-hidden="true">↑</span>
-              <p>Enter both sensor heights to get a clear spray decision, or choose a labeled demo scenario.</p>
-            </section>
+            </div>
           )}
         </div>
       )}

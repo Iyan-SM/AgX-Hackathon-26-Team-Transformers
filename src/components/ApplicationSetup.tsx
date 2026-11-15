@@ -17,14 +17,13 @@ export function ApplicationSetup() {
   }
 
   return (
-    <section className="setup-panel" aria-labelledby="setup-heading">
-      <div className="panel-heading">
+    <details className="setup-panel">
+      <summary>
         <div>
-          <p className="section-kicker">STEP 1</p>
-          <h2 id="setup-heading">Identify this application</h2>
+          <strong>Add record details <span>(optional)</span></strong>
+          <small>Applicator, orchard block, and pesticide product</small>
         </div>
-        <p>Optional, but recommended for a complete spray record.</p>
-      </div>
+      </summary>
       <div className="setup-fields">
         {FIELDS.map((field) => (
           <label key={field.key}>
@@ -37,6 +36,7 @@ export function ApplicationSetup() {
           </label>
         ))}
       </div>
-    </section>
+      <p className="setup-note">These details are saved locally with each new spray record.</p>
+    </details>
   );
 }

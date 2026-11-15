@@ -39,9 +39,9 @@ button:disabled { opacity: .5; cursor: default; }
 .work-nav button.active { background: var(--ink); color: #fff; }
 .work-nav button span { display: inline-grid; place-items: center; min-width: 22px; height: 22px; margin-left: 4px; border-radius: 999px; background: rgba(255,255,255,.16); font-size: .72rem; }
 
-.intro { max-width: 660px; padding: 52px 0 30px; }
-.intro h2 { max-width: 570px; margin: 9px 0 10px; font-size: clamp(2rem, 5vw, 3.4rem); line-height: 1.02; letter-spacing: -.065em; }
-.intro > p:last-child { margin: 0; color: #526057; font-size: 1.05rem; line-height: 1.55; }
+.intro { max-width: 740px; padding: 34px 0 22px; }
+.intro h2 { max-width: 650px; margin: 7px 0 8px; font-size: clamp(1.85rem, 4vw, 2.8rem); line-height: 1.04; letter-spacing: -.055em; }
+.intro > p:last-child { margin: 0; color: #526057; font-size: 1rem; line-height: 1.5; }
 .view-stack { display: grid; min-width: 0; gap: 16px; }
 .view-stack > * { min-width: 0; }
 
@@ -62,13 +62,26 @@ button:disabled { opacity: .5; cursor: default; }
 .input-with-unit input { padding-right: 42px; }
 .input-with-unit > span { position: absolute; right: 10px; bottom: 12px; color: var(--muted); font-size: .8rem; font-weight: 700; letter-spacing: 0; text-transform: none; pointer-events: none; }
 .reading-form > .primary-action { margin-top: 14px; }
+.direction-help { margin: 12px 2px 0; color: var(--muted); font-size: .78rem; line-height: 1.45; }
+.direction-help strong { color: var(--ink); }
 .form-error { margin: 12px 0 0; padding: 11px 13px; border-left: 4px solid var(--stop); background: #fff1ee; color: #7c1d17; font-size: .85rem; }
+
+.setup-panel { padding: 0; }
+.setup-panel > summary { display: flex; align-items: center; min-height: 62px; padding: 12px 20px; cursor: pointer; list-style-position: inside; }
+.setup-panel > summary::marker { color: var(--green); }
+.setup-panel > summary div { display: inline-grid; gap: 2px; margin-left: 5px; vertical-align: middle; }
+.setup-panel > summary strong { color: var(--ink); font-size: .95rem; }
+.setup-panel > summary strong span { color: var(--muted); font-weight: 650; }
+.setup-panel > summary small { color: var(--muted); font-size: .76rem; }
+.setup-panel .setup-fields { padding: 4px 20px 16px; }
+.setup-note { margin: -4px 20px 18px; color: var(--muted); font-size: .76rem; }
 
 .demo-box { border: 1px solid #cbd2c5; border-radius: 13px; background: rgba(255,255,255,.55); }
 .demo-box > summary, .forecast-details > summary, .location-controls summary { min-height: 44px; padding: 13px 16px; color: var(--ink); font-weight: 750; cursor: pointer; }
 .demo-content { display: grid; grid-template-columns: .8fr 1.2fr; gap: 20px; padding: 3px 18px 18px; }
 .demo-content h2 { margin: 4px 0 6px; font-size: 1rem; }
 .demo-content p:last-child { margin: 0; color: var(--muted); font-size: .8rem; line-height: 1.45; }
+.decision-result { display: grid; gap: 16px; scroll-margin-top: 18px; outline: none; }
 .decision-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .save-message { min-height: 1.3em; margin: -7px 0 0; color: var(--go); font-size: .85rem; font-weight: 750; }
 
@@ -195,7 +208,7 @@ footer { max-width: 600px; margin: 38px auto 0; color: var(--muted); font-size: 
   .app-shell { padding: 20px 16px 38px; }
   .site-header { align-items: flex-start; }
   .mode { margin-top: 5px; }
-  .intro { padding: 38px 0 24px; }
+  .intro { padding: 30px 0 20px; }
   .scenario-panel { display: block; }
   .scenarios { justify-content: flex-start; margin-top: 14px; }
   .decision-body { grid-template-columns: 1fr; }
@@ -223,7 +236,10 @@ footer { max-width: 600px; margin: 38px auto 0; color: var(--muted); font-size: 
   .forecast-form { grid-template-columns: 1fr; }
   .work-nav { gap: 3px; }
   .work-nav button { padding: 7px 4px; font-size: .82rem; }
-  .setup-panel, .reading-panel, .location-panel { padding: 18px 15px; }
+  .reading-panel, .location-panel { padding: 18px 15px; }
+  .setup-panel > summary { padding: 11px 15px; }
+  .setup-panel .setup-fields { padding: 4px 15px 14px; }
+  .setup-note { margin: -2px 15px 16px; }
   .reading-levels fieldset { grid-template-columns: 1fr; }
   .location-form { grid-template-columns: 1fr; }
   .location-actions { flex-direction: column; }
