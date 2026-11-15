@@ -1,4 +1,5 @@
 import type { Level, Reading, Status, Verdict } from "../types";
+import { Explain, useExplain } from "../glossary/Explain";
 
 const ICON: Record<Status, string> = { GO: "✓", CAUTION: "!", STOP: "✕" };
 const DECISION: Record<Status, string> = {
@@ -47,6 +48,7 @@ function sourceLabel(r: Reading, locationIncluded: boolean): string {
 export function StatusCard({ reading, verdict, locationIncluded = false }: { reading: Reading; verdict: Verdict; locationIncluded?: boolean }) {
   const missed = verdict.groundOnlyStatus !== verdict.status;
   const locationOnlyRisk = verdict.reasons.length > 0 && verdict.reasons.every((reason) => reason.rule === "location-forecast-risk");
+  const singleStation = useExplain("single-station");
   return (
     <section className="decision" aria-live="polite">
       <p className={`source ${reading.source}`}>{sourceLabel(reading, locationIncluded)}</p>
@@ -66,7 +68,7 @@ export function StatusCard({ reading, verdict, locationIncluded = false }: { rea
             <p className="clear-message">{locationIncluded ? "No drift-risk conditions were detected in the two-height readings or current location outlook." : "No drift-risk conditions were detected at either height."}</p>
           ) : (
             <ul className="reasons">
-              {verdict.reasons.map((r) => <li key={r.rule + r.message}>{r.message}</li>)}
+              {verdict.reasons.map((r) => <li key={r.rule + r.message}>{r.message}<Explain term={r.rule} /></li>)}
             </ul>
           )}
         </div>
@@ -87,7 +89,8 @@ export function StatusCard({ reading, verdict, locationIncluded = false }: { rea
         </div>
 
         <aside className={missed ? "compare missed" : "compare"}>
-          <p className="section-kicker">SINGLE-STATION CHECK</p>
+          <div className="kicker-row"><p className="section-kicker">SINGLE-STATION CHECK</p>{singleStation.button}</div>
+          {singleStation.panel}
           <p>A ground-only station would say <span className={`pill ${verdict.groundOnlyStatus}`}>{verdict.groundOnlyStatus}</span>.</p>
           <strong>{missed ? locationOnlyRisk ? "The location outlook added risk that a ground-only check would miss." : "Your two-height view caught a risk above the trees." : "The combined check agrees with the ground station."}</strong>
         </aside>

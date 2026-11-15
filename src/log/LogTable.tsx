@@ -1,6 +1,7 @@
 import { Fragment, useState } from "react";
 import type { Level, Source, Status } from "../types";
 import { riskLabel } from "../components/riskLabels";
+import { Explain } from "../glossary/Explain";
 import { downloadCsv, type LoggedEntry } from "./log";
 import { locationText } from "./place";
 import "./log.css";
@@ -91,7 +92,7 @@ export function LogTable({ entries, onClear }: { entries: LoggedEntry[]; onClear
                               // Some messages already start with the label ("Temperature inversion: ..."); don't say it twice.
                               const label = riskLabel(x.rule);
                               const text = x.message.startsWith(label) ? x.message.slice(label.length).replace(/^[:\s]+/, "") : x.message;
-                              return <li key={x.rule}><strong>{label}:</strong> {text}</li>;
+                              return <li key={x.rule}><strong>{label}:</strong> {text}<Explain term={x.rule} /></li>;
                             })}</ul>
                           ) : (
                             <p>No drift-risk conditions detected.</p>
