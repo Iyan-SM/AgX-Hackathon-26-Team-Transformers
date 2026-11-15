@@ -14,7 +14,7 @@ pesticide applicator whether it is safe to spray, and why.
 |----------|----------------------------|-----|
 | `engine` | `src/engine/`, `src/data/` | Rules and simulated scenarios |
 | `ui`     | `src/components/`          | Status screen |
-| `log`    | `src/log/`                 | Time-stamped log, CSV export, NWS forecast |
+| `log`    | `src/log/`                 | Time-stamped log, CSV export, Open-Meteo forecast |
 
 `src/types.ts` is the shared contract. Tell the team before changing it.
 Merge into `main` every hour or two, not at the end.

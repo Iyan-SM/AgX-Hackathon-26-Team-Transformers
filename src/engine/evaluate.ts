@@ -7,7 +7,10 @@ export const LIMITS = {
   maxWindMph: 10,
   speedShearMph: 5,
   dirShearDeg: 45,
+  inversionMinF: 0, // how much warmer the upper level must be to count as an inversion
 };
+
+export type Limits = typeof LIMITS;
 
 const RANK: Record<Status, number> = { GO: 0, CAUTION: 1, STOP: 2 };
 
@@ -24,15 +27,15 @@ export function dirDiff(a: number, b: number): number {
   return d > 180 ? 360 - d : d;
 }
 
-function windReasons(level: Level, where: string): Reason[] {
-  if (level.windMph > LIMITS.maxWindMph) {
+function windReasons(level: Level, where: string, limits: Limits): Reason[] {
+  if (level.windMph > limits.maxWindMph) {
     return [{
       rule: "wind-high",
       severity: "STOP",
-      message: `Wind ${where} is ${level.windMph} mph, above the ${LIMITS.maxWindMph} mph limit. Spray will blow off target.`,
+      message: `Wind ${where} is ${level.windMph} mph, above the ${limits.maxWindMph} mph limit. Spray will blow off target.`,
     }];
   }
-  if (level.windMph < LIMITS.minWindMph) {
+  if (level.windMph < limits.minWindMph) {
     return [{
       rule: "wind-low",
       severity: "CAUTION",
@@ -42,12 +45,12 @@ function windReasons(level: Level, where: string): Reason[] {
   return [];
 }
 
-export function evaluate(reading: Reading): Verdict {
+export function evaluate(reading: Reading, limits: Limits = LIMITS): Verdict {
   const { lower, upper } = reading;
-  const groundReasons = windReasons(lower, `at ${lower.heightFt} ft`);
-  const reasons: Reason[] = [...groundReasons, ...windReasons(upper, `at ${upper.heightFt} ft`)];
+  const groundReasons = windReasons(lower, `at ${lower.heightFt} ft`, limits);
+  const reasons: Reason[] = [...groundReasons, ...windReasons(upper, `at ${upper.heightFt} ft`, limits)];
 
-  if (upper.tempF > lower.tempF) {
+  if (upper.tempF - lower.tempF > limits.inversionMinF) {
     const diff = (upper.tempF - lower.tempF).toFixed(1);
     reasons.push({
       rule: "inversion",
@@ -57,7 +60,7 @@ export function evaluate(reading: Reading): Verdict {
   }
 
   const speedGap = Math.abs(upper.windMph - lower.windMph);
-  if (speedGap >= LIMITS.speedShearMph) {
+  if (speedGap >= limits.speedShearMph) {
     reasons.push({
       rule: "speed-shear",
       severity: "CAUTION",
@@ -67,7 +70,7 @@ export function evaluate(reading: Reading): Verdict {
 
   // Direction is meaningless when either wind is nearly still.
   const dirGap = dirDiff(upper.windDirDeg, lower.windDirDeg);
-  if (lower.windMph >= 1 && upper.windMph >= 1 && dirGap >= LIMITS.dirShearDeg) {
+  if (lower.windMph >= 1 && upper.windMph >= 1 && dirGap >= limits.dirShearDeg) {
     reasons.push({
       rule: "direction-shear",
       severity: "CAUTION",
