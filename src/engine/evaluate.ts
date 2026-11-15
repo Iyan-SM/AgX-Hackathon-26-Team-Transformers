@@ -21,6 +21,8 @@ function worst(reasons: Reason[]): Status {
   );
 }
 
+const windFt = (l: Level) => l.windHeightFt ?? l.heightFt;
+
 // Smallest angle between two compass directions (350 and 10 are 20 apart).
 export function dirDiff(a: number, b: number): number {
   const d = Math.abs(a - b) % 360;
@@ -47,8 +49,8 @@ function windReasons(level: Level, where: string, limits: Limits): Reason[] {
 
 export function evaluate(reading: Reading, limits: Limits = LIMITS): Verdict {
   const { lower, upper } = reading;
-  const groundReasons = windReasons(lower, `at ${lower.heightFt} ft`, limits);
-  const reasons: Reason[] = [...groundReasons, ...windReasons(upper, `at ${upper.heightFt} ft`, limits)];
+  const groundReasons = windReasons(lower, `at ${windFt(lower)} ft`, limits);
+  const reasons: Reason[] = [...groundReasons, ...windReasons(upper, `at ${windFt(upper)} ft`, limits)];
 
   if (upper.tempF - lower.tempF > limits.inversionMinF) {
     const diff = (upper.tempF - lower.tempF).toFixed(1);
@@ -64,7 +66,7 @@ export function evaluate(reading: Reading, limits: Limits = LIMITS): Verdict {
     reasons.push({
       rule: "speed-shear",
       severity: "CAUTION",
-      message: `Wind speed differs by ${speedGap.toFixed(1)} mph between ${lower.heightFt} ft and ${upper.heightFt} ft. Conditions above the trees are not what you feel on the ground.`,
+      message: `Wind speed differs by ${speedGap.toFixed(1)} mph between ${windFt(lower)} ft and ${windFt(upper)} ft. Conditions above the trees are not what you feel on the ground.`,
     });
   }
 

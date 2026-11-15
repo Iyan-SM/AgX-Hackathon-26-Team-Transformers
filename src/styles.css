@@ -15,7 +15,6 @@ button {
   border: 1px solid #999; background: #fff; cursor: pointer;
 }
 button:disabled { opacity: 0.5; cursor: default; }
-.scenarios { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
 .status {
   display: flex; align-items: center; justify-content: center; gap: 16px;
   padding: 28px; border-radius: 12px; color: #fff;
@@ -43,11 +42,17 @@ th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #ddd; whit
 footer { margin-top: 32px; font-size: 0.8rem; color: #555; }
 .forecast { margin-top: 32px; }
 .forecast h2 { margin: 0 0 12px; }
-.forecast-form { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; }
-.forecast-form label { display: flex; flex-direction: column; font-size: 0.8rem; }
-.forecast-form input {
+.location-form { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; margin-bottom: 16px; }
+.location-form label { display: flex; flex-direction: column; font-size: 0.8rem; }
+.location-form input {
   font: inherit; width: 7.5em; padding: 8px; border-radius: 8px; border: 1px solid #999;
 }
-.forecast-error { color: var(--stop); }
+.error { color: var(--stop); }
+.source { margin: 0 0 8px; font-size: 0.8rem; color: #555; }
+.source.simulated { color: var(--caution); font-weight: 700; }
+.actions { display: flex; gap: 8px; }
 .window { padding: 12px; border-radius: 8px; background: #fff; border: 1px solid #ddd; }
-.forecast-note { font-size: 0.8rem; color: #555; }
+.note { font-size: 0.8rem; color: #555; }
+.scenarios { margin-top: 32px; }
+.scenarios summary { cursor: pointer; font-weight: 700; }
+.scenario-buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }

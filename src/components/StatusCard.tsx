@@ -4,19 +4,28 @@ const ICON: Record<Status, string> = { GO: "✓", CAUTION: "!", STOP: "✕" };
 const WORD: Record<Status, string> = { GO: "Go", CAUTION: "Caution", STOP: "Stop" };
 
 function LevelBox({ level }: { level: Level }) {
+  const windAt = level.windHeightFt && level.windHeightFt !== level.heightFt ? ` (at ${level.windHeightFt} ft)` : "";
   return (
     <div className="level">
       <strong>{level.heightFt} ft</strong>
       <span>{level.tempF}°F</span>
-      <span>{level.windMph} mph from {level.windDirDeg}°</span>
+      <span>{level.windMph} mph from {level.windDirDeg}°{windAt}</span>
     </div>
   );
+}
+
+function sourceLabel(r: Reading): string {
+  if (r.source === "simulated") return "Simulated scenario";
+  const hour = new Date(r.time).toLocaleString([], { weekday: "short", hour: "numeric" });
+  return `Forecast model, ${hour}`;
 }
 
 export function StatusCard({ reading, verdict }: { reading: Reading; verdict: Verdict }) {
   const missed = verdict.groundOnlyStatus !== verdict.status;
   return (
     <section>
+      <p className={`source ${reading.source}`}>{sourceLabel(reading)}</p>
+
       <div className={`status ${verdict.status}`}>
         <span className="icon" aria-hidden="true">{ICON[verdict.status]}</span>
         <span>{WORD[verdict.status]}</span>

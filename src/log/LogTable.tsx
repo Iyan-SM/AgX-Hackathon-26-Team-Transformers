@@ -16,13 +16,14 @@ export function LogTable({ entries, onClear }: { entries: LogEntry[]; onClear: (
           <table>
             <thead>
               <tr>
-                <th>Time</th><th>Status</th><th>Temp low/high</th><th>Wind low/high</th><th>Triggered by</th>
+                <th>Time</th><th>Source</th><th>Status</th><th>Temp low/high</th><th>Wind low/high</th><th>Triggered by</th>
               </tr>
             </thead>
             <tbody>
               {[...entries].reverse().map(({ reading: r, verdict: v }, i) => (
                 <tr key={r.time + i}>
                   <td>{new Date(r.time).toLocaleString()}</td>
+                  <td>{r.source === "forecast" ? "Forecast" : "Simulated"}</td>
                   <td><span className={`pill ${v.status}`}>{v.status}</span></td>
                   <td>{r.lower.tempF}° / {r.upper.tempF}°F</td>
                   <td>{r.lower.windMph} / {r.upper.windMph} mph</td>
