@@ -41,3 +41,13 @@ button:disabled { opacity: 0.5; cursor: default; }
 table { border-collapse: collapse; width: 100%; font-size: 0.8rem; margin-top: 12px; }
 th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #ddd; white-space: nowrap; }
 footer { margin-top: 32px; font-size: 0.8rem; color: #555; }
+.forecast { margin-top: 32px; }
+.forecast h2 { margin: 0 0 12px; }
+.forecast-form { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; }
+.forecast-form label { display: flex; flex-direction: column; font-size: 0.8rem; }
+.forecast-form input {
+  font: inherit; width: 7.5em; padding: 8px; border-radius: 8px; border: 1px solid #999;
+}
+.forecast-error { color: var(--stop); }
+.window { padding: 12px; border-radius: 8px; background: #fff; border: 1px solid #ddd; }
+.forecast-note { font-size: 0.8rem; color: #555; }
