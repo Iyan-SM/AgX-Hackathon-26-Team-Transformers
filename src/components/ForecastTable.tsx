@@ -2,6 +2,7 @@ import type { Forecast } from "../log/openMeteo";
 import { getLocationSignal } from "../engine/combine";
 import { riskLabel } from "./riskLabels";
 import { locationText } from "../log/place";
+import { WindowReminder } from "../notify/WindowReminder";
 
 const fmtHour = (iso: string) =>
   new Date(iso).toLocaleString([], { weekday: "short", hour: "numeric" });
@@ -53,6 +54,7 @@ export function ForecastTable({ forecast, mode = "decision", influencedDecision 
           <strong>No possible window in the next {forecast.hours.length} hours</strong>
         )}
         <p>Return at this time and use on-site 5 ft and 30 ft readings before spraying.</p>
+        {next && <WindowReminder window={next} place={locationText(forecast.location)} />}
       </div>
 
       <div className="timeline" aria-label="Next 12 forecast hours">
