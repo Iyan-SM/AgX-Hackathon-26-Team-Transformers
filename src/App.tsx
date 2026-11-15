@@ -16,14 +16,14 @@ type View = "check" | "plan" | "records";
 
 const VIEW_COPY: Record<View, { eyebrow: string; title: string; description: string }> = {
   check: {
-    eyebrow: "CHECK CONDITIONS NOW",
-    title: "See the air your ground station misses.",
-    description: "Compare on-site readings below and above the orchard canopy before you spray.",
+    eyebrow: "FIELD CHECK · SPRAY NOW OR WAIT",
+    title: "Get a clear spray decision.",
+    description: "Enter on-site readings from 5 ft and 30 ft. The result will say spray now, wait, or stop—and explain why.",
   },
   plan: {
-    eyebrow: "PLAN AHEAD",
-    title: "Find a better spray window.",
-    description: "Use forecast-model data to plan when to return, then confirm with on-site readings.",
+    eyebrow: "LOCATION FORECAST · PLANNING ONLY",
+    title: "Find a time to check again.",
+    description: "Use your location to find a possible field-check window. A forecast never replaces the on-site spray decision.",
   },
   records: {
     eyebrow: "SPRAY RECORDS",
@@ -102,8 +102,8 @@ export default function App() {
       </header>
 
       <nav className="work-nav" aria-label="Main sections">
-        <button className={view === "check" ? "active" : ""} aria-current={view === "check" ? "page" : undefined} onClick={() => navigate("check")}>Check now</button>
-        <button className={view === "plan" ? "active" : ""} aria-current={view === "plan" ? "page" : undefined} onClick={() => navigate("plan")}>Plan ahead</button>
+        <button className={view === "check" ? "active" : ""} aria-current={view === "check" ? "page" : undefined} onClick={() => navigate("check")}>Field check</button>
+        <button className={view === "plan" ? "active" : ""} aria-current={view === "plan" ? "page" : undefined} onClick={() => navigate("plan")}>Location</button>
         <button className={view === "records" ? "active" : ""} aria-current={view === "records" ? "page" : undefined} onClick={() => navigate("records")}>Records <span>{entries.length}</span></button>
       </nav>
 
@@ -121,7 +121,7 @@ export default function App() {
           </section>
 
           <details className="demo-box">
-            <summary>Hackathon demo scenarios</summary>
+            <summary>No sensors available? Use hackathon demo data</summary>
             <div className="demo-content">
               <div>
                 <p className="section-kicker">SIMULATED DATA</p>
@@ -154,14 +154,14 @@ export default function App() {
                 >
                   {savedReadingTime === fieldResult.entry.reading.time ? "Saved to record" : "Save decision to record"}
                 </button>
-                <button className="secondary-action" onClick={() => navigate("plan")}>Plan a better window</button>
+                <button className="secondary-action" onClick={() => navigate("plan")}>Check location forecast</button>
               </div>
               <p className="save-message" aria-live="polite">{saveMessage}</p>
             </>
           ) : (
             <section className="empty-state">
               <span aria-hidden="true">↑</span>
-              <p>Enter both sensor heights or choose a demo scenario to generate a recommendation.</p>
+              <p>Enter both sensor heights to get a clear spray decision, or choose a labeled demo scenario.</p>
             </section>
           )}
         </div>
@@ -173,7 +173,7 @@ export default function App() {
             <div className="panel-heading">
               <div>
                 <p className="section-kicker">FORECAST LOCATION</p>
-                <h2 id="location-heading">Choose where to plan</h2>
+                <h2 id="location-heading">Choose a forecast location</h2>
               </div>
               <p>Forecasts help identify a possible window; they do not replace an on-site check.</p>
             </div>
@@ -181,7 +181,7 @@ export default function App() {
           </section>
           {error && <p className="form-error" role="alert">{error}</p>}
           {loading && <section className="empty-state"><p>Loading forecast-model conditions…</p></section>}
-          {!loading && forecast && <ForecastTable forecast={forecast} />}
+          {!loading && forecast && <ForecastTable forecast={forecast} onRunFieldCheck={() => navigate("check")} />}
           {!loading && !forecast && (
             <section className="empty-state">
               <span aria-hidden="true">⌖</span>

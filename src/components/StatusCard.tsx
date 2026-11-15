@@ -1,11 +1,15 @@
 import type { Level, Reading, Status, Verdict } from "../types";
 
 const ICON: Record<Status, string> = { GO: "✓", CAUTION: "!", STOP: "✕" };
-const WORD: Record<Status, string> = { GO: "Go", CAUTION: "Caution", STOP: "Stop" };
+const DECISION: Record<Status, string> = {
+  GO: "GO — SPRAY NOW",
+  CAUTION: "WAIT — DO NOT SPRAY YET",
+  STOP: "STOP — DO NOT SPRAY",
+};
 const ACTION: Record<Status, string> = {
-  GO: "No configured drift-risk trigger was detected. Confirm the label and field conditions.",
-  CAUTION: "Pause and review conditions before spraying.",
-  STOP: "Do not spray under these conditions.",
+  GO: "The entered readings did not trigger a drift warning. Complete your normal label and field checks before starting.",
+  CAUTION: "Conditions need attention. Recheck the readings and wait for an acceptable field result.",
+  STOP: "The entered readings triggered a stop condition. Wait for conditions to change, then check again.",
 };
 
 function compassDirection(degrees: number): string {
@@ -47,7 +51,7 @@ export function StatusCard({ reading, verdict }: { reading: Reading; verdict: Ve
         <div className="status-symbol" aria-hidden="true">{ICON[verdict.status]}</div>
         <div>
           <p className="section-kicker">SPRAY DECISION</p>
-          <h2>{WORD[verdict.status]}</h2>
+          <h2>{DECISION[verdict.status]}</h2>
           <p>{ACTION[verdict.status]}</p>
         </div>
       </div>

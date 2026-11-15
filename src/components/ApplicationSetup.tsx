@@ -23,7 +23,7 @@ export function ApplicationSetup() {
           <p className="section-kicker">STEP 1</p>
           <h2 id="setup-heading">Identify this application</h2>
         </div>
-        <p>Saved with each new spray record.</p>
+        <p>Optional, but recommended for a complete spray record.</p>
       </div>
       <div className="setup-fields">
         {FIELDS.map((field) => (

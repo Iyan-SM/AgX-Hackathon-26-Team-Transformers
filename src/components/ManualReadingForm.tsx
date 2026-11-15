@@ -121,7 +121,7 @@ export function ManualReadingForm({ onAnalyze }: { onAnalyze: (reading: Reading)
       </div>
 
       {error && <p className="form-error" role="alert">{error}</p>}
-      <button className="primary-action" type="submit">Analyze field conditions</button>
+      <button className="primary-action" type="submit">Get spray decision</button>
     </form>
   );
 }

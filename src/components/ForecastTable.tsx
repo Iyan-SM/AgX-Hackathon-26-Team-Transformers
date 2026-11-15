@@ -7,7 +7,7 @@ const fmtHour = (iso: string) =>
 const fmtDateTime = (iso: string) =>
   new Date(iso).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
 
-export function ForecastTable({ forecast }: { forecast: Forecast }) {
+export function ForecastTable({ forecast, onRunFieldCheck }: { forecast: Forecast; onRunFieldCheck: () => void }) {
   const next = forecast.windows[0];
   const rows = forecast.hours.slice(0, 24);
   const timeline = rows.slice(0, 12);
@@ -15,6 +15,15 @@ export function ForecastTable({ forecast }: { forecast: Forecast }) {
 
   return (
     <section className="forecast" aria-labelledby="forecast-heading">
+      <div className="forecast-guardrail" role="note">
+        <div>
+          <p className="section-kicker">CAN I SPRAY NOW?</p>
+          <strong>Field check required</strong>
+          <span>This forecast can help you plan a return time, but it cannot approve spraying.</span>
+        </div>
+        <button type="button" onClick={onRunFieldCheck}>Run field check</button>
+      </div>
+
       <div className="forecast-heading">
         <div>
           <p className="section-kicker">MODEL-BASED PLANNING</p>
@@ -24,13 +33,13 @@ export function ForecastTable({ forecast }: { forecast: Forecast }) {
       </div>
 
       <div className={next ? "safe-window" : "safe-window unavailable"}>
-        <span className="safe-window-label">NEXT POSSIBLE GO WINDOW</span>
+        <span className="safe-window-label">NEXT POSSIBLE FIELD-CHECK WINDOW</span>
         {next ? (
           <strong>{fmtHour(next.start)} – {fmtHour(next.end)} <small>{next.hours} hour{next.hours === 1 ? "" : "s"}</small></strong>
         ) : (
-          <strong>No GO window in the next {forecast.hours.length} hours</strong>
+          <strong>No possible window in the next {forecast.hours.length} hours</strong>
         )}
-        <p>Confirm conditions with on-site readings before spraying.</p>
+        <p>Return at this time and use on-site 5 ft and 30 ft readings before spraying.</p>
       </div>
 
       <div className="timeline" aria-label="Next 12 forecast hours">
