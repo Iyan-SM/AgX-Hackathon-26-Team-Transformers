@@ -64,6 +64,7 @@ button:disabled { opacity: .5; cursor: default; }
 .reading-form > .primary-action { margin-top: 14px; }
 .direction-help { margin: 12px 2px 0; color: var(--muted); font-size: .78rem; line-height: 1.45; }
 .direction-help strong { color: var(--ink); }
+.step-blocker { margin: 12px 0 0; color: #7b4500; font-size: .82rem; font-weight: 700; }
 .form-error { margin: 12px 0 0; padding: 11px 13px; border-left: 4px solid var(--stop); background: #fff1ee; color: #7c1d17; font-size: .85rem; }
 
 .setup-panel { padding: 0; }
@@ -91,6 +92,7 @@ button:disabled { opacity: .5; cursor: default; }
 .scenario { min-height: 42px; padding: 8px 12px; border: 1px solid #c9d0c3; border-radius: 9px; color: #26362a; background: #fff; font-size: .84rem; font-weight: 700; }
 .scenario:hover, .scenario.active { border-color: var(--green); background: #e9f2e6; color: #183f26; }
 .scenario.active { box-shadow: inset 0 0 0 1px var(--green); }
+.scenario:disabled { border-color: var(--line); background: #f1f1ec; color: var(--muted); box-shadow: none; }
 
 .empty-state { display: grid; place-items: center; min-height: 240px; margin-top: 20px; padding: 30px; border: 1px dashed #bac5b7; border-radius: 16px; color: var(--muted); text-align: center; background: rgba(255,255,255,.35); }
 .empty-state span { font-size: 2rem; color: var(--green); }
@@ -180,16 +182,19 @@ footer { max-width: 600px; margin: 38px auto 0; color: var(--muted); font-size: 
 .location-controls details { border-top: 1px solid var(--line); }
 .location-controls summary { padding-left: 0; color: var(--muted); font-size: .82rem; }
 .location-form { display: grid; grid-template-columns: 1fr 1fr auto; align-items: end; gap: 9px; padding-top: 5px; }
+.location-status { margin: 14px 0 0; padding: 10px 12px; border-radius: 9px; background: #f2f1eb; color: var(--muted); font-size: .8rem; line-height: 1.4; }
+.location-status.ready { border-left: 4px solid var(--go); background: #edf5e9; color: #31513a; }
 
 .forecast-heading { display: flex; justify-content: space-between; align-items: start; gap: 18px; }
 .forecast-heading h2 { margin: 3px 0 0; }
 .forecast-heading > p { margin: 0; color: var(--muted); font-size: .75rem; }
-.forecast-guardrail { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin: -4px -4px 22px; padding: 18px; border: 2px solid var(--caution); border-radius: 12px; background: #fff7e9; }
-.forecast-guardrail > div { display: grid; gap: 4px; }
-.forecast-guardrail .section-kicker { color: #7b4500; }
-.forecast-guardrail strong { font-size: 1.3rem; letter-spacing: -.03em; text-transform: uppercase; }
-.forecast-guardrail span { color: #6f5634; font-size: .85rem; line-height: 1.4; }
-.forecast-guardrail button { flex: 0 0 auto; }
+.forecast-signal { margin: -4px -4px 22px; padding: 18px; border: 2px solid var(--go); border-radius: 12px; background: #edf5e9; }
+.forecast-signal.risk { border-color: var(--caution); background: #fff7e9; }
+.forecast-signal > div { display: grid; gap: 4px; }
+.forecast-signal .section-kicker { color: #31513a; }
+.forecast-signal.risk .section-kicker { color: #7b4500; }
+.forecast-signal strong { font-size: 1.3rem; letter-spacing: -.03em; text-transform: uppercase; }
+.forecast-signal span { color: var(--muted); font-size: .85rem; line-height: 1.4; }
 .safe-window { margin: 19px 0 16px; padding: 18px; border-left: 5px solid var(--go); border-radius: 11px; background: #edf5e9; }
 .safe-window.unavailable { border-left-color: var(--caution); background: #fff5e8; }
 .safe-window-label { display: block; margin-bottom: 5px; color: var(--muted); font-size: .68rem; font-weight: 800; letter-spacing: .1em; }
@@ -219,7 +224,6 @@ footer { max-width: 600px; margin: 38px auto 0; color: var(--muted); font-size: 
   .setup-fields { grid-template-columns: 1fr; }
   .reading-levels, .demo-content { grid-template-columns: 1fr; }
   .location-form { grid-template-columns: 1fr 1fr; }
-  .forecast-guardrail { align-items: stretch; flex-direction: column; }
 }
 
 @media (max-width: 510px) {
@@ -243,5 +247,5 @@ footer { max-width: 600px; margin: 38px auto 0; color: var(--muted); font-size: 
   .reading-levels fieldset { grid-template-columns: 1fr; }
   .location-form { grid-template-columns: 1fr; }
   .location-actions { flex-direction: column; }
-  .location-actions button, .forecast-guardrail button { width: 100%; }
+  .location-actions button { width: 100%; }
 }

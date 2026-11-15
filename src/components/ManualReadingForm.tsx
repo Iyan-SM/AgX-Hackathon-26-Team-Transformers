@@ -56,7 +56,7 @@ function NumericField({
   );
 }
 
-export function ManualReadingForm({ onAnalyze }: { onAnalyze: (reading: Reading) => void }) {
+export function ManualReadingForm({ onAnalyze, locationReady }: { onAnalyze: (reading: Reading) => void; locationReady: boolean }) {
   const [values, setValues] = useState<Values>(EMPTY);
   const [error, setError] = useState("");
 
@@ -102,7 +102,7 @@ export function ManualReadingForm({ onAnalyze }: { onAnalyze: (reading: Reading)
     <form className="reading-form" onSubmit={submit}>
       <div className="panel-heading">
         <div>
-          <p className="section-kicker">STEP 1 · REQUIRED</p>
+          <p className="section-kicker">STEP 2 · REQUIRED</p>
           <h2>Enter two-height readings</h2>
         </div>
         <p>Use measurements taken at the same time. Do not mix readings from different times.</p>
@@ -126,7 +126,8 @@ export function ManualReadingForm({ onAnalyze }: { onAnalyze: (reading: Reading)
       <p className="direction-help"><strong>Wind direction:</strong> 0° North · 90° East · 180° South · 270° West</p>
 
       {error && <p className="form-error" role="alert">{error}</p>}
-      <button className="primary-action" type="submit">Get spray decision</button>
+      {!locationReady && <p className="step-blocker">Choose a location in Step 1 before getting the combined decision.</p>}
+      <button className="primary-action" type="submit" disabled={!locationReady}>Get combined spray decision</button>
     </form>
   );
 }

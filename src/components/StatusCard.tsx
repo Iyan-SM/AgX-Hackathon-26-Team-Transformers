@@ -35,24 +35,26 @@ function LevelBox({ level, source }: { level: Level; source: Reading["source"] }
   );
 }
 
-function sourceLabel(r: Reading): string {
+function sourceLabel(r: Reading, locationIncluded: boolean): string {
+  if (locationIncluded && r.source !== "forecast") return r.source === "simulated" ? "Combined demo · simulated readings + location model" : "Combined check · on-site readings + location model";
   if (r.source === "manual") return "On-site field reading";
   if (r.source === "simulated") return "Simulated sensor reading";
   const hour = new Date(r.time).toLocaleString([], { weekday: "short", hour: "numeric" });
   return `Forecast model, ${hour}`;
 }
 
-export function StatusCard({ reading, verdict }: { reading: Reading; verdict: Verdict }) {
+export function StatusCard({ reading, verdict, locationIncluded = false }: { reading: Reading; verdict: Verdict; locationIncluded?: boolean }) {
   const missed = verdict.groundOnlyStatus !== verdict.status;
+  const locationOnlyRisk = verdict.reasons.length > 0 && verdict.reasons.every((reason) => reason.rule === "location-forecast-risk");
   return (
     <section className="decision" aria-live="polite">
-      <p className={`source ${reading.source}`}>{sourceLabel(reading)}</p>
+      <p className={`source ${reading.source}`}>{sourceLabel(reading, locationIncluded)}</p>
       <div className={`status ${verdict.status}`}>
         <div className="status-symbol" aria-hidden="true">{ICON[verdict.status]}</div>
         <div>
           <p className="section-kicker">SPRAY DECISION</p>
           <h2>{DECISION[verdict.status]}</h2>
-          <p>{ACTION[verdict.status]}</p>
+          <p>{locationIncluded && verdict.status === "GO" ? "The orchard readings and current location outlook did not trigger a drift warning. Complete normal label checks before starting." : locationOnlyRisk ? "Do not spray yet. Nearby model conditions show risk; wait and verify orchard conditions again." : ACTION[verdict.status]}</p>
         </div>
       </div>
 
@@ -60,7 +62,7 @@ export function StatusCard({ reading, verdict }: { reading: Reading; verdict: Ve
         <div className="reason-panel">
           <p className="section-kicker">WHY THIS DECISION</p>
           {verdict.reasons.length === 0 ? (
-            <p className="clear-message">No drift-risk conditions were detected at either height.</p>
+            <p className="clear-message">{locationIncluded ? "No drift-risk conditions were detected in the two-height readings or current location outlook." : "No drift-risk conditions were detected at either height."}</p>
           ) : (
             <ul className="reasons">
               {verdict.reasons.map((r) => <li key={r.rule + r.message}>{r.message}</li>)}
@@ -86,7 +88,7 @@ export function StatusCard({ reading, verdict }: { reading: Reading; verdict: Ve
         <aside className={missed ? "compare missed" : "compare"}>
           <p className="section-kicker">SINGLE-STATION CHECK</p>
           <p>A ground-only station would say <span className={`pill ${verdict.groundOnlyStatus}`}>{verdict.groundOnlyStatus}</span>.</p>
-          <strong>{missed ? "Your two-height view caught a risk above the trees." : "The two-height view agrees with the ground station."}</strong>
+          <strong>{missed ? locationOnlyRisk ? "The location outlook added risk that a ground-only check would miss." : "Your two-height view caught a risk above the trees." : "The combined check agrees with the ground station."}</strong>
         </aside>
       </div>
     </section>

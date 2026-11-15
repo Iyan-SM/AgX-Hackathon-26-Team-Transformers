@@ -1,4 +1,5 @@
 import type { Forecast } from "../log/openMeteo";
+import { getLocationSignal } from "../engine/combine";
 import { riskLabel } from "./riskLabels";
 
 const fmtHour = (iso: string) =>
@@ -7,27 +8,28 @@ const fmtHour = (iso: string) =>
 const fmtDateTime = (iso: string) =>
   new Date(iso).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
 
-export function ForecastTable({ forecast, onRunFieldCheck }: { forecast: Forecast; onRunFieldCheck: () => void }) {
+export function ForecastTable({ forecast, influencedDecision }: { forecast: Forecast; influencedDecision: boolean }) {
   const next = forecast.windows[0];
   const rows = forecast.hours.slice(0, 24);
   const timeline = rows.slice(0, 12);
   const first = rows[0]?.reading;
+  const currentSignal = rows[0] ? getLocationSignal(rows[0]) : null;
+  const currentRisk = currentSignal?.status !== "GO";
 
   return (
     <section className="forecast" aria-labelledby="forecast-heading">
-      <div className="forecast-guardrail" role="note">
+      <div className={currentRisk ? "forecast-signal risk" : "forecast-signal clear"} role="note">
         <div>
-          <p className="section-kicker">CAN I SPRAY NOW?</p>
-          <strong>Field check required</strong>
-          <span>This forecast can help you plan a return time, but it cannot approve spraying.</span>
+          <p className="section-kicker">LOCATION INPUT</p>
+          <strong>{currentRisk ? "Model risk detected" : "Model outlook clear"}</strong>
+          <span>{influencedDecision ? "This location signal changed the field result from GO to WAIT." : currentRisk ? "This supports a cautious decision; field measurements still control." : "No additional model risk was added to the field decision."}</span>
         </div>
-        <button type="button" onClick={onRunFieldCheck}>Run field check</button>
       </div>
 
       <div className="forecast-heading">
         <div>
-          <p className="section-kicker">MODEL-BASED PLANNING</p>
-          <h2 id="forecast-heading">Upcoming conditions</h2>
+          <p className="section-kicker">MODEL-BASED SUPPORT</p>
+          <h2 id="forecast-heading">Location outlook used in this decision</h2>
         </div>
         <p>Updated {fmtDateTime(forecast.fetchedAt)} · {forecast.location.lat.toFixed(4)}, {forecast.location.lon.toFixed(4)}</p>
       </div>
@@ -43,12 +45,13 @@ export function ForecastTable({ forecast, onRunFieldCheck }: { forecast: Forecas
       </div>
 
       <div className="timeline" aria-label="Next 12 forecast hours">
-        {timeline.map(({ reading, verdict }) => (
-          <div className={`timeline-hour ${verdict.status}`} key={reading.time}>
-            <span>{new Date(reading.time).toLocaleTimeString([], { hour: "numeric" })}</span>
-            <strong>{verdict.status}</strong>
-          </div>
-        ))}
+        {timeline.map((hour) => {
+          const signal = getLocationSignal(hour);
+          return <div className={`timeline-hour ${signal.status === "GO" ? "GO" : "CAUTION"}`} key={hour.reading.time}>
+            <span>{new Date(hour.reading.time).toLocaleTimeString([], { hour: "numeric" })}</span>
+            <strong>{signal.status === "GO" ? "CLEAR" : "RISK"}</strong>
+          </div>;
+        })}
       </div>
 
       <details className="forecast-details">
@@ -57,22 +60,24 @@ export function ForecastTable({ forecast, onRunFieldCheck }: { forecast: Forecas
           <table>
             <thead>
               <tr>
-                <th>Hour</th><th>Status</th><th>Ground only</th>
+                <th>Hour</th><th>Model signal</th><th>Lower level</th>
                 <th>Temp {first?.lower.heightFt}/{first?.upper.heightFt} ft</th>
                 <th>Wind low/high</th><th>Triggered by</th>
               </tr>
             </thead>
             <tbody>
-              {rows.map(({ reading, verdict }) => (
-                <tr key={reading.time}>
-                  <td>{fmtHour(reading.time)}</td>
-                  <td><span className={`pill ${verdict.status}`}>{verdict.status}</span></td>
-                  <td><span className={`pill ${verdict.groundOnlyStatus}`}>{verdict.groundOnlyStatus}</span></td>
-                  <td>{reading.lower.tempF}° / {reading.upper.tempF}°F</td>
-                  <td>{reading.lower.windMph} / {reading.upper.windMph} mph</td>
-                  <td>{verdict.reasons.map((reason) => riskLabel(reason.rule)).join(", ") || "None"}</td>
-                </tr>
-              ))}
+              {rows.map((hour) => {
+                const { reading, verdict } = hour;
+                const signal = getLocationSignal(hour);
+                return <tr key={reading.time}>
+                    <td>{fmtHour(reading.time)}</td>
+                    <td><span className={`pill ${signal.status === "GO" ? "GO" : "CAUTION"}`}>{signal.status === "GO" ? "CLEAR" : "RISK"}</span></td>
+                    <td><span className={`pill ${verdict.groundOnlyStatus === "GO" ? "GO" : "CAUTION"}`}>{verdict.groundOnlyStatus === "GO" ? "CLEAR" : "RISK"}</span></td>
+                    <td>{reading.lower.tempF}° / {reading.upper.tempF}°F</td>
+                    <td>{reading.lower.windMph} / {reading.upper.windMph} mph</td>
+                    <td>{verdict.reasons.map((reason) => riskLabel(reason.rule)).join(", ") || "None"}</td>
+                  </tr>;
+              })}
             </tbody>
           </table>
         </div>

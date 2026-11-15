@@ -9,6 +9,11 @@ const FILTERS: Filter[] = ["ALL", "STOP", "CAUTION", "GO"];
 const LABEL: Record<Filter, string> = { ALL: "All", STOP: "Stop", CAUTION: "Caution", GO: "Go" };
 const SOURCE_LABEL: Record<Source, string> = { manual: "Field", simulated: "Demo", forecast: "Forecast" };
 
+function sourceLabel(source: Source, hasLocation: boolean): string {
+  if (!hasLocation || source === "forecast") return SOURCE_LABEL[source];
+  return `${SOURCE_LABEL[source]} + location`;
+}
+
 function levelText(l: Level): string {
   const windAt = l.windHeightFt && l.windHeightFt !== l.heightFt ? ` at ${l.windHeightFt} ft` : "";
   return `${l.heightFt} ft: ${l.tempF}°F, ${l.windMph} mph${windAt} from ${l.windDirDeg}°`;
@@ -67,7 +72,7 @@ export function LogTable({ entries, onClear }: { entries: LoggedEntry[]; onClear
                           <span aria-hidden="true">{open ? "▾" : "▸"}</span> {new Date(recordedAt ?? r.time).toLocaleString()}
                         </button>
                       </td>
-                      <td data-label="Source">{SOURCE_LABEL[r.source]}</td>
+                      <td data-label="Source">{sourceLabel(r.source, Boolean(r.location))}</td>
                       <td data-label="Status"><span className={`pill ${v.status}`}>{v.status}</span></td>
                       <td data-label="Ground only">
                         <span className={`pill ${v.groundOnlyStatus}`}>{v.groundOnlyStatus}</span>
@@ -94,6 +99,7 @@ export function LogTable({ entries, onClear }: { entries: LoggedEntry[]; onClear
                           <p>
                             Applicator: {rec?.applicator || "—"} · Product: {rec?.product || "—"}
                           </p>
+                          {r.location && <p>Location used: {r.location.lat.toFixed(4)}, {r.location.lon.toFixed(4)}</p>}
                           {r.source === "forecast" && <p>Forecast hour: {new Date(r.time).toLocaleString()}</p>}
                         </td>
                       </tr>

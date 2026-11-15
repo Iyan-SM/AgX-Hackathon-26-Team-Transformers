@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { LogEntry, Reading } from "./types";
 import { evaluate } from "./engine/evaluate";
+import { combineWithForecast } from "./engine/combine";
 import { SCENARIOS, type Scenario } from "./data/scenarios";
 import { ApplicationSetup } from "./components/ApplicationSetup";
 import { ManualReadingForm } from "./components/ManualReadingForm";
@@ -12,18 +13,13 @@ import { loadLog, saveLog, withRecordInfo, type LoggedEntry } from "./log/log";
 import { getForecast, type Forecast } from "./log/openMeteo";
 
 const DEMO_LOCATION = { lat: 38.5449, lon: -121.7405 };
-type View = "check" | "plan" | "records";
+type View = "check" | "records";
 
 const VIEW_COPY: Record<View, { eyebrow: string; title: string; description: string }> = {
   check: {
-    eyebrow: "FIELD CHECK · SPRAY NOW OR WAIT",
-    title: "Get a clear spray decision.",
-    description: "Enter on-site readings from 5 ft and 30 ft. The result will say spray now, wait, or stop—and explain why.",
-  },
-  plan: {
-    eyebrow: "LOCATION FORECAST · PLANNING ONLY",
-    title: "Find a time to check again.",
-    description: "Use your location to find a possible field-check window. A forecast never replaces the on-site spray decision.",
+    eyebrow: "COMBINED ORCHARD CHECK · SPRAY NOW OR WAIT",
+    title: "One decision from field and forecast.",
+    description: "Choose the orchard location, then enter readings from 5 ft and 30 ft. We combine both signals into one clear action.",
   },
   records: {
     eyebrow: "SPRAY RECORDS",
@@ -37,6 +33,7 @@ export default function App() {
   const [entries, setEntries] = useState<LoggedEntry[]>(loadLog);
   const [forecast, setForecast] = useState<Forecast | null>(null);
   const [fieldResult, setFieldResult] = useState<{ id?: string; entry: LogEntry } | null>(null);
+  const [forecastInfluenced, setForecastInfluenced] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [saveMessage, setSaveMessage] = useState("");
@@ -62,6 +59,9 @@ export default function App() {
   async function loadForecast(lat: number, lon: number) {
     setLoading(true);
     setError("");
+    setForecast(null);
+    setFieldResult(null);
+    setForecastInfluenced(false);
     try {
       setForecast(await getForecast(lat, lon));
     } catch (caught) {
@@ -72,7 +72,15 @@ export default function App() {
   }
 
   function analyzeReading(reading: Reading, id?: string) {
-    setFieldResult({ id, entry: { reading, verdict: evaluate(reading) } });
+    const forecastHour = forecast?.hours[0];
+    if (!forecast || !forecastHour) {
+      setError("Choose a location and load its weather outlook before getting a decision.");
+      return;
+    }
+    const locatedReading = { ...reading, location: forecast.location };
+    const combined = combineWithForecast(evaluate(locatedReading), forecastHour);
+    setFieldResult({ id, entry: { reading: locatedReading, verdict: combined.verdict } });
+    setForecastInfluenced(combined.forecastInfluenced);
     setSaveMessage("");
     setSavedReadingTime(null);
   }
@@ -113,7 +121,6 @@ export default function App() {
 
       <nav className="work-nav" aria-label="Main sections">
         <button className={view === "check" ? "active" : ""} aria-current={view === "check" ? "page" : undefined} onClick={() => navigate("check")}>Field check</button>
-        <button className={view === "plan" ? "active" : ""} aria-current={view === "plan" ? "page" : undefined} onClick={() => navigate("plan")}>Location</button>
         <button className={view === "records" ? "active" : ""} aria-current={view === "records" ? "page" : undefined} onClick={() => navigate("records")}>Records <span>{entries.length}</span></button>
       </nav>
 
@@ -125,8 +132,24 @@ export default function App() {
 
       {view === "check" && (
         <div className="view-stack">
+          <section className="location-panel" aria-labelledby="location-heading">
+            <div className="panel-heading">
+              <div>
+                <p className="section-kicker">STEP 1 · REQUIRED</p>
+                <h2 id="location-heading">Choose the orchard location</h2>
+              </div>
+              <p>The location outlook adds nearby model conditions and upcoming changes to the field decision.</p>
+            </div>
+            <LocationForm initial={DEMO_LOCATION} loading={loading} onSubmit={loadForecast} onError={setError} />
+            {loading && <p className="location-status" role="status">Loading location outlook…</p>}
+            {!loading && forecast && (
+              <p className="location-status ready"><strong>Location ready</strong> · {forecast.location.lat.toFixed(4)}, {forecast.location.lon.toFixed(4)} · Model updated {new Date(forecast.fetchedAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}</p>
+            )}
+          </section>
+          {error && <p className="form-error" role="alert">{error}</p>}
+
           <section className="reading-panel" aria-label="Field reading entry">
-            <ManualReadingForm onAnalyze={(reading) => analyzeReading(reading)} />
+            <ManualReadingForm locationReady={Boolean(forecast)} onAnalyze={(reading) => analyzeReading(reading)} />
           </section>
 
           <ApplicationSetup />
@@ -146,6 +169,7 @@ export default function App() {
                     key={scenario.id}
                     onClick={() => runScenario(scenario)}
                     aria-pressed={fieldResult?.id === scenario.id}
+                    disabled={!forecast}
                   >
                     {scenario.label}
                   </button>
@@ -156,7 +180,7 @@ export default function App() {
 
           {fieldResult && (
             <div className="decision-result" ref={decisionRef} tabIndex={-1} aria-label="Spray decision result">
-              <StatusCard reading={fieldResult.entry.reading} verdict={fieldResult.entry.verdict} />
+              <StatusCard reading={fieldResult.entry.reading} verdict={fieldResult.entry.verdict} locationIncluded />
               <div className="decision-actions">
                 <button
                   className="primary-action"
@@ -165,34 +189,10 @@ export default function App() {
                 >
                   {savedReadingTime === fieldResult.entry.reading.time ? "Saved to record" : "Save decision to record"}
                 </button>
-                <button className="secondary-action" onClick={() => navigate("plan")}>Check location forecast</button>
               </div>
               <p className="save-message" aria-live="polite">{saveMessage}</p>
+              {forecast && <ForecastTable forecast={forecast} influencedDecision={forecastInfluenced} />}
             </div>
-          )}
-        </div>
-      )}
-
-      {view === "plan" && (
-        <div className="view-stack">
-          <section className="location-panel" aria-labelledby="location-heading">
-            <div className="panel-heading">
-              <div>
-                <p className="section-kicker">FORECAST LOCATION</p>
-                <h2 id="location-heading">Choose a forecast location</h2>
-              </div>
-              <p>Forecasts help identify a possible window; they do not replace an on-site check.</p>
-            </div>
-            <LocationForm initial={DEMO_LOCATION} loading={loading} onSubmit={loadForecast} onError={setError} />
-          </section>
-          {error && <p className="form-error" role="alert">{error}</p>}
-          {loading && <section className="empty-state"><p>Loading forecast-model conditions…</p></section>}
-          {!loading && forecast && <ForecastTable forecast={forecast} onRunFieldCheck={() => navigate("check")} />}
-          {!loading && !forecast && (
-            <section className="empty-state">
-              <span aria-hidden="true">⌖</span>
-              <p>Use your location or the Davis demonstration location to view upcoming conditions.</p>
-            </section>
           )}
         </div>
       )}
