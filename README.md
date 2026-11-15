@@ -1,4 +1,4 @@
-# Spray or Wait?
+# Weather or Not
 
 Decision-support tool that uses weather readings from two heights to tell a
 pesticide applicator whether it is safe to spray, and why.
@@ -17,7 +17,6 @@ pesticide applicator whether it is safe to spray, and why.
 | `log`    | `src/log/`                 | Time-stamped log, CSV export, Open-Meteo forecast |
 
 `src/types.ts` is the shared contract. Tell the team before changing it.
-Merge into `main` every hour or two, not at the end.
 
 This tool supports the applicator's decision. It does not replace the
 pesticide label, on-site checks or regulations.
