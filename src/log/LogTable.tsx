@@ -2,6 +2,7 @@ import { Fragment, useState } from "react";
 import type { Level, Source, Status } from "../types";
 import { riskLabel } from "../components/riskLabels";
 import { downloadCsv, type LoggedEntry } from "./log";
+import { locationText } from "./place";
 import "./log.css";
 
 type Filter = Status | "ALL";
@@ -90,6 +91,7 @@ export function LogTable({ entries, onClear }: { entries: LoggedEntry[]; onClear
                             Applicator: {rec?.applicator || "—"} · Product: {rec?.product || "—"}
                           </p>
                           {r.source === "forecast" && <p>Forecast hour: {new Date(r.time).toLocaleString()}</p>}
+                          {r.location && <p>Location: {locationText(r.location)}</p>}
                         </td>
                       </tr>
                     )}

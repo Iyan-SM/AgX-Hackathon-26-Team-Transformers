@@ -1,5 +1,6 @@
 import type { LogEntry, Reading } from "../types";
 import { evaluate, LIMITS, type Limits } from "../engine/evaluate";
+import { placeName } from "./place";
 
 // Open-Meteo (open-meteo.com): free, no API key, worldwide, browser-friendly.
 // Values are weather-model output (HRRR/GFS etc.), not field measurements.
@@ -18,13 +19,13 @@ export const MODEL_LIMITS: Limits = { ...LIMITS, inversionMinF: 1 };
 
 export type SafeWindow = { start: string; end: string; hours: number };
 export type Forecast = {
-  location: { lat: number; lon: number };
+  location: { lat: number; lon: number; place?: string };
   fetchedAt: string;
   hours: LogEntry[];
   windows: SafeWindow[];
 };
 
-const VARS = [
+export const VARS = [
   "temperature_2m", "temperature_80m",
   "wind_speed_10m", "wind_speed_80m",
   "wind_direction_10m", "wind_direction_80m",
@@ -43,6 +44,9 @@ export async function getForecast(lat: number, lon: number, hours = 48): Promise
     forecast_hours: String(hours),
   });
 
+  // The place lookup runs alongside the weather request and never fails the forecast.
+  const placePromise = placeName(lat, lon);
+
   let res: Response;
   try {
     res = await fetch(`${URL_BASE}?${params}`);
@@ -54,12 +58,15 @@ export async function getForecast(lat: number, lon: number, hours = 48): Promise
     throw new Error(body?.reason ?? `Open-Meteo request failed (${res.status}).`);
   }
 
+  const place = (await placePromise) ?? undefined;
+  const location = { lat, lon, place };
+
   const h = body.hourly;
   const entries: LogEntry[] = (h.time as number[]).map((t, i) => {
     const reading: Reading = {
       time: new Date(t * 1000).toISOString(),
       source: "forecast",
-      location: { lat, lon },
+      location,
       lower: {
         heightFt: LOWER_FT,
         tempF: r1(h.temperature_2m[i]),
@@ -80,7 +87,7 @@ export async function getForecast(lat: number, lon: number, hours = 48): Promise
   ));
 
   return {
-    location: { lat, lon },
+    location,
     fetchedAt: new Date().toISOString(),
     hours: entries,
     windows: findSafeWindows(entries),

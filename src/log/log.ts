@@ -45,7 +45,7 @@ function cell(value: string | number): string {
 
 export function toCsv(entries: LoggedEntry[]): string {
   const header = [
-    "recorded_at", "reading_time", "source", "lat", "lon", "applicator", "block", "product",
+    "recorded_at", "reading_time", "source", "lat", "lon", "place", "applicator", "block", "product",
     "status", "single_station_status",
     "lower_height_ft", "lower_temp_f", "lower_wind_mph", "lower_dir_deg",
     "upper_height_ft", "upper_temp_f", "upper_wind_mph", "upper_dir_deg",
@@ -53,7 +53,7 @@ export function toCsv(entries: LoggedEntry[]): string {
   ].join(",");
   const rows = entries.map(({ reading: r, verdict: v, info, recordedAt }) =>
     [
-      recordedAt ?? r.time, r.time, r.source, r.location?.lat ?? "", r.location?.lon ?? "", info?.applicator ?? "", info?.block ?? "", info?.product ?? "",
+      recordedAt ?? r.time, r.time, r.source, r.location?.lat ?? "", r.location?.lon ?? "", r.location?.place ?? "", info?.applicator ?? "", info?.block ?? "", info?.product ?? "",
       v.status, v.groundOnlyStatus,
       r.lower.heightFt, r.lower.tempF, r.lower.windMph, r.lower.windDirDeg,
       r.upper.heightFt, r.upper.tempF, r.upper.windMph, r.upper.windDirDeg,

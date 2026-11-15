@@ -7,11 +7,12 @@ import { ManualReadingForm } from "./components/ManualReadingForm";
 import { StatusCard } from "./components/StatusCard";
 import { LocationForm } from "./components/LocationForm";
 import { ForecastTable } from "./components/ForecastTable";
+import { RiskMap } from "./components/RiskMap";
 import { LogTable } from "./log/LogTable";
 import { loadLog, saveLog, withRecordInfo, type LoggedEntry } from "./log/log";
 import { getForecast, type Forecast } from "./log/openMeteo";
 
-const DEMO_LOCATION = { lat: 38.5449, lon: -121.7405 };
+const DEMO_LOCATION = { lat: 33.453, lon: -112.0715 };
 type View = "check" | "plan" | "records";
 
 const VIEW_COPY: Record<View, { eyebrow: string; title: string; description: string }> = {
@@ -36,6 +37,7 @@ export default function App() {
   const [view, setView] = useState<View>("check");
   const [entries, setEntries] = useState<LoggedEntry[]>(loadLog);
   const [forecast, setForecast] = useState<Forecast | null>(null);
+  const [selectedLocation, setSelectedLocation] = useState<{ lat: number; lon: number } | null>(null);
   const [fieldResult, setFieldResult] = useState<{ id?: string; entry: LogEntry } | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -50,6 +52,7 @@ export default function App() {
   }
 
   async function loadForecast(lat: number, lon: number) {
+    setSelectedLocation({ lat, lon });
     setLoading(true);
     setError("");
     try {
@@ -177,8 +180,9 @@ export default function App() {
               </div>
               <p>Forecasts help identify a possible window; they do not replace an on-site check.</p>
             </div>
-            <LocationForm initial={DEMO_LOCATION} loading={loading} onSubmit={loadForecast} onError={setError} />
+            <LocationForm initial={DEMO_LOCATION} selected={selectedLocation} loading={loading} onSubmit={loadForecast} onError={setError} />
           </section>
+          <RiskMap onPick={loadForecast} marker={forecast?.location ?? null} />
           {error && <p className="form-error" role="alert">{error}</p>}
           {loading && <section className="empty-state"><p>Loading forecast-model conditions…</p></section>}
           {!loading && forecast && <ForecastTable forecast={forecast} />}

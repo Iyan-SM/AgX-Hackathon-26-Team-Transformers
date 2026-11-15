@@ -1,5 +1,6 @@
 import type { Forecast } from "../log/openMeteo";
 import { riskLabel } from "./riskLabels";
+import { locationText } from "../log/place";
 
 const fmtHour = (iso: string) =>
   new Date(iso).toLocaleString([], { weekday: "short", hour: "numeric" });
@@ -20,7 +21,9 @@ export function ForecastTable({ forecast }: { forecast: Forecast }) {
           <p className="section-kicker">MODEL-BASED PLANNING</p>
           <h2 id="forecast-heading">Upcoming conditions</h2>
         </div>
-        <p>Updated {fmtDateTime(forecast.fetchedAt)} · {forecast.location.lat.toFixed(4)}, {forecast.location.lon.toFixed(4)}</p>
+        <p title={`${forecast.location.lat.toFixed(4)}, ${forecast.location.lon.toFixed(4)}`}>
+          Updated {fmtDateTime(forecast.fetchedAt)} · {locationText(forecast.location)}
+        </p>
       </div>
 
       <div className={next ? "safe-window" : "safe-window unavailable"}>
