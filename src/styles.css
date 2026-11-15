@@ -106,6 +106,20 @@ th { color: var(--muted); font-size: .67rem; letter-spacing: .05em; text-transfo
 
 footer { max-width: 600px; margin: 38px auto 0; color: var(--muted); font-size: .78rem; line-height: 1.5; text-align: center; }
 
+.location-form { display: flex; flex-wrap: wrap; align-items: end; gap: 9px; }
+.location-form label { display: grid; gap: 5px; color: var(--muted); font-size: .7rem; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; }
+.location-form input { width: 9em; min-height: 42px; padding: 8px 10px; border: 1px solid #bfc8bb; border-radius: 8px; background: #fff; color: var(--ink); font: inherit; font-size: .9rem; }
+.location-form input:focus { border-color: var(--green); outline: 3px solid #dbe9d7; }
+.location-form button, .actions button { min-height: 42px; padding: 8px 12px; border: 1px solid var(--green); border-radius: 8px; background: var(--green); color: #fff; font-size: .8rem; font-weight: 750; }
+.location-form button[type="button"] { border-color: #bfc8bb; background: #fff; color: var(--ink); }
+.demo-panel { margin-top: 12px; }
+.error { margin: 10px 0 0; padding: 11px 13px; border-left: 4px solid var(--stop); background: #fff1ee; color: #7c1d17; font-size: .85rem; }
+.source { margin: 0 0 10px; color: var(--muted); font-size: .72rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.source.simulated { color: var(--caution); }
+.decision > .source { margin: 0; padding: 14px 20px 0; }
+.actions { display: flex; gap: 8px; margin-top: 12px; }
+.note { margin: 16px 0 0; color: var(--muted); font-size: .75rem; line-height: 1.5; }
+
 @media (max-width: 760px) {
   .app-shell { padding: 20px 16px 38px; }
   .site-header { align-items: flex-start; }

@@ -72,7 +72,7 @@ export function LogTable({ entries, onClear }: { entries: LoggedEntry[]; onClear
           <table>
             <thead>
               <tr>
-                <th>Time</th><th>Status</th><th>Single station</th><th>Temp low/high</th><th>Wind low/high</th><th>Block</th>
+                <th>Time</th><th>Source</th><th>Status</th><th>Single station</th><th>Temp low/high</th><th>Wind low/high</th><th>Block</th>
               </tr>
             </thead>
             <tbody>
@@ -87,6 +87,7 @@ export function LogTable({ entries, onClear }: { entries: LoggedEntry[]; onClear
                           <span aria-hidden="true">{open ? "▾" : "▸"}</span> {new Date(r.time).toLocaleString()}
                         </button>
                       </td>
+                      <td>{r.source === "forecast" ? "Forecast" : "Simulated"}</td>
                       <td><span className={`pill ${v.status}`}>{v.status}</span></td>
                       <td>
                         <span className={`pill ${v.groundOnlyStatus}`}>{v.groundOnlyStatus}</span>
@@ -98,7 +99,7 @@ export function LogTable({ entries, onClear }: { entries: LoggedEntry[]; onClear
                     </tr>
                     {open && (
                       <tr className="detail">
-                        <td colSpan={6}>
+                        <td colSpan={7}>
                           {v.reasons.length ? (
                             <ul>{v.reasons.map((x) => <li key={x.rule}><strong>{x.severity}:</strong> {x.message}</li>)}</ul>
                           ) : (

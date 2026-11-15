@@ -1,6 +1,6 @@
 import type { Reading } from "../types";
 
-export type Scenario = { id: string; label: string; reading: Omit<Reading, "time"> };
+export type Scenario = { id: string; label: string; reading: Omit<Reading, "time" | "source"> };
 
 // Simulated readings. "hidden-inversion" is the demo: ground looks fine, tool says stop.
 export const SCENARIOS: Scenario[] = [

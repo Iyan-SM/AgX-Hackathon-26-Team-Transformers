@@ -26,7 +26,9 @@ function write(key: string, value: unknown): void {
   }
 }
 
-export const loadLog = (): LoggedEntry[] => read<LoggedEntry[]>(LOG_KEY, []);
+export const loadLog = (): LoggedEntry[] =>
+  // Entries saved before readings had a source were all simulated.
+  read<LoggedEntry[]>(LOG_KEY, []).map((e) => ({ ...e, reading: { ...e.reading, source: e.reading.source ?? "simulated" } }));
 export const saveLog = (entries: LoggedEntry[]): void => write(LOG_KEY, entries);
 export const loadInfo = (): RecordInfo => ({ ...EMPTY_INFO, ...read<Partial<RecordInfo>>(INFO_KEY, {}) });
 export const saveInfo = (info: RecordInfo): void => write(INFO_KEY, info);
@@ -43,7 +45,7 @@ function cell(value: string | number): string {
 
 export function toCsv(entries: LoggedEntry[]): string {
   const header = [
-    "time", "applicator", "block", "product",
+    "time", "source", "lat", "lon", "applicator", "block", "product",
     "status", "single_station_status",
     "lower_height_ft", "lower_temp_f", "lower_wind_mph", "lower_dir_deg",
     "upper_height_ft", "upper_temp_f", "upper_wind_mph", "upper_dir_deg",
@@ -51,7 +53,7 @@ export function toCsv(entries: LoggedEntry[]): string {
   ].join(",");
   const rows = entries.map(({ reading: r, verdict: v, info }) =>
     [
-      r.time, info?.applicator ?? "", info?.block ?? "", info?.product ?? "",
+      r.time, r.source, r.location?.lat ?? "", r.location?.lon ?? "", info?.applicator ?? "", info?.block ?? "", info?.product ?? "",
       v.status, v.groundOnlyStatus,
       r.lower.heightFt, r.lower.tempF, r.lower.windMph, r.lower.windDirDeg,
       r.upper.heightFt, r.upper.tempF, r.upper.windMph, r.upper.windDirDeg,

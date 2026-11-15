@@ -1,26 +1,60 @@
-import { useState } from "react";
-import type { LogEntry } from "./types";
+import { useEffect, useState } from "react";
+import type { LogEntry, Reading } from "./types";
 import { evaluate } from "./engine/evaluate";
 import { SCENARIOS, type Scenario } from "./data/scenarios";
 import { StatusCard } from "./components/StatusCard";
+import { LocationForm } from "./components/LocationForm";
+import { ForecastTable } from "./components/ForecastTable";
 import { LogTable } from "./log/LogTable";
-import { ForecastPanel } from "./log/ForecastPanel";
 import { loadLog, saveLog, withRecordInfo } from "./log/log";
+import { getForecast, type Forecast } from "./log/openMeteo";
+
+// Default: Davis, CA (UC Davis / UC ANR). Replace with the demo farm's location.
+const DEFAULT_LOCATION = { lat: 38.5449, lon: -121.7405 };
 
 export default function App() {
   const [entries, setEntries] = useState<LogEntry[]>(loadLog);
-  const [activeScenario, setActiveScenario] = useState<string | null>(null);
-  const current = entries[entries.length - 1];
+  const [forecast, setForecast] = useState<Forecast | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  // A demo scenario the user picked; shown instead of the live forecast until cleared.
+  const [scenario, setScenario] = useState<{ id: string; entry: LogEntry } | null>(null);
+
+  const current = scenario?.entry ?? forecast?.hours[0] ?? null;
 
   function update(next: LogEntry[]) {
     setEntries(next);
     saveLog(next);
   }
 
-  function takeReading(s: Scenario) {
-    const reading = { time: new Date().toISOString(), ...s.reading };
-    setActiveScenario(s.id);
-    update([...entries, withRecordInfo({ reading, verdict: evaluate(reading) })]);
+  async function loadForecast(lat: number, lon: number) {
+    setLoading(true);
+    setError("");
+    try {
+      setForecast(await getForecast(lat, lon));
+      setScenario(null);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Could not load the forecast.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    loadForecast(DEFAULT_LOCATION.lat, DEFAULT_LOCATION.lon);
+  }, []);
+
+  function runScenario(s: Scenario) {
+    const reading: Reading = { time: new Date().toISOString(), source: "simulated", ...s.reading };
+    const entry = withRecordInfo({ reading, verdict: evaluate(reading) });
+    setScenario({ id: s.id, entry });
+    update([...entries, entry]);
+  }
+
+  // The forecast hour's time is when that hour starts; the log records when it was checked.
+  function logCurrentForecast() {
+    if (!current) return;
+    update([...entries, withRecordInfo({ ...current, reading: { ...current.reading, time: new Date().toISOString() } })]);
   }
 
   return (
@@ -33,7 +67,7 @@ export default function App() {
             <h1>Spray or Wait?</h1>
           </div>
         </div>
-        <span className="mode">SIMULATED SENSORS</span>
+        <span className="mode">{scenario ? "SIMULATED SENSORS" : "LIVE FORECAST"}</span>
       </header>
 
       <section className="intro" aria-labelledby="decision-heading">
@@ -42,18 +76,32 @@ export default function App() {
         <p>Compare conditions below and above the orchard canopy before you spray.</p>
       </section>
 
-      <section className="scenario-panel" aria-labelledby="scenario-heading">
+      <section className="scenario-panel" aria-labelledby="location-heading">
         <div>
           <p className="section-kicker">STEP 1</p>
-          <h2 id="scenario-heading">Take a field reading</h2>
+          <h2 id="location-heading">Where are you spraying?</h2>
+        </div>
+        <LocationForm
+          initial={DEFAULT_LOCATION}
+          loading={loading}
+          onSubmit={loadForecast}
+          onError={setError}
+        />
+      </section>
+      {error && <p className="error">{error}</p>}
+
+      <section className="scenario-panel demo-panel" aria-labelledby="scenario-heading">
+        <div>
+          <p className="section-kicker">DEMO</p>
+          <h2 id="scenario-heading">Simulated sensor readings (5 ft and 30 ft)</h2>
         </div>
         <div className="scenarios">
           {SCENARIOS.map((s) => (
             <button
-              className={activeScenario === s.id ? "scenario active" : "scenario"}
+              className={scenario?.id === s.id ? "scenario active" : "scenario"}
               key={s.id}
-              onClick={() => takeReading(s)}
-              aria-pressed={activeScenario === s.id}
+              onClick={() => runScenario(s)}
+              aria-pressed={scenario?.id === s.id}
             >
               {s.label}
             </button>
@@ -62,17 +110,26 @@ export default function App() {
       </section>
 
       {current ? (
-        <StatusCard reading={current.reading} verdict={current.verdict} />
+        <>
+          <StatusCard reading={current.reading} verdict={current.verdict} />
+          <div className="actions">
+            {scenario ? (
+              <button onClick={() => setScenario(null)} disabled={!forecast}>Back to live forecast</button>
+            ) : (
+              <button onClick={logCurrentForecast}>Save to record</button>
+            )}
+          </div>
+        </>
       ) : (
         <section className="empty-state">
           <span aria-hidden="true">↑</span>
-          <p>Choose a field condition to see the spray recommendation.</p>
+          <p>{loading ? "Loading conditions…" : "Enter a location or pick a demo reading to see the spray recommendation."}</p>
         </section>
       )}
 
-      <LogTable entries={entries} onClear={() => update([])} />
+      {forecast && <ForecastTable forecast={forecast} />}
 
-      <ForecastPanel onLog={(entry) => update([...entries, entry])} />
+      <LogTable entries={entries} onClear={() => update([])} />
 
       <footer>
         Supports your decision; it does not replace the pesticide label, on-site checks, or regulations.

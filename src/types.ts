@@ -3,14 +3,20 @@
 export type Status = "GO" | "CAUTION" | "STOP";
 
 export type Level = {
-  heightFt: number;
+  heightFt: number; // height of the temperature reading (and the wind, unless windHeightFt is set)
   tempF: number;
   windMph: number;
   windDirDeg: number; // direction the wind comes from, 0-359
+  windHeightFt?: number; // set when wind comes from a different height, e.g. model 10 m wind
 };
+
+// "forecast": Open-Meteo weather model. "simulated": a demo scenario.
+export type Source = "forecast" | "simulated";
 
 export type Reading = {
   time: string; // ISO timestamp
+  source: Source;
+  location?: { lat: number; lon: number };
   lower: Level;
   upper: Level;
 };

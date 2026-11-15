@@ -9,6 +9,7 @@ const M_TO_FT = 3.28084;
 // Lower level: 2 m temperature with 10 m wind (the lowest wind height offered).
 // Upper level: 80 m temperature and wind (the lowest height above 10 m offered).
 const LOWER_FT = Math.round(2 * M_TO_FT); // 7
+const LOWER_WIND_FT = Math.round(10 * M_TO_FT); // 33
 const UPPER_FT = Math.round(80 * M_TO_FT); // 262
 
 // Model temperatures carry some noise, so a tiny upper-vs-lower difference
@@ -16,7 +17,12 @@ const UPPER_FT = Math.round(80 * M_TO_FT); // 262
 export const MODEL_LIMITS: Limits = { ...LIMITS, inversionMinF: 1 };
 
 export type SafeWindow = { start: string; end: string; hours: number };
-export type Forecast = { hours: LogEntry[]; windows: SafeWindow[] };
+export type Forecast = {
+  location: { lat: number; lon: number };
+  fetchedAt: string;
+  hours: LogEntry[];
+  windows: SafeWindow[];
+};
 
 const VARS = [
   "temperature_2m", "temperature_80m",
@@ -52,10 +58,13 @@ export async function getForecast(lat: number, lon: number, hours = 48): Promise
   const entries: LogEntry[] = (h.time as number[]).map((t, i) => {
     const reading: Reading = {
       time: new Date(t * 1000).toISOString(),
+      source: "forecast",
+      location: { lat, lon },
       lower: {
         heightFt: LOWER_FT,
         tempF: r1(h.temperature_2m[i]),
         windMph: r1(h.wind_speed_10m[i]),
+        windHeightFt: LOWER_WIND_FT,
         windDirDeg: Math.round(h.wind_direction_10m[i]),
       },
       upper: {
@@ -70,7 +79,12 @@ export async function getForecast(lat: number, lon: number, hours = 48): Promise
     (l) => Number.isFinite(l.tempF) && Number.isFinite(l.windMph),
   ));
 
-  return { hours: entries, windows: findSafeWindows(entries) };
+  return {
+    location: { lat, lon },
+    fetchedAt: new Date().toISOString(),
+    hours: entries,
+    windows: findSafeWindows(entries),
+  };
 }
 
 // Runs of consecutive GO hours.

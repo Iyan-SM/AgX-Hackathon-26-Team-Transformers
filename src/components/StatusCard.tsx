@@ -13,27 +13,35 @@ function compassDirection(degrees: number): string {
   return directions[Math.round(degrees / 45) % directions.length];
 }
 
-function LevelBox({ level }: { level: Level }) {
+function LevelBox({ level, source }: { level: Level; source: Reading["source"] }) {
+  const windAt = level.windHeightFt && level.windHeightFt !== level.heightFt ? ` (at ${level.windHeightFt} ft)` : "";
   return (
     <div className="level">
       <div className="height-label">
         <span className="sensor-dot" aria-hidden="true" />
         <strong>{level.heightFt} ft</strong>
-        <span>sensor</span>
+        <span>{source === "forecast" ? "model" : "sensor"}</span>
       </div>
       <div className="measurements">
         <div><span>Temperature</span><strong>{level.tempF}°F</strong></div>
-        <div><span>Wind</span><strong>{level.windMph} mph</strong></div>
+        <div><span>Wind</span><strong>{level.windMph} mph{windAt && <small>{windAt}</small>}</strong></div>
         <div><span>From</span><strong>{compassDirection(level.windDirDeg)} <small>({level.windDirDeg}°)</small></strong></div>
       </div>
     </div>
   );
 }
 
+function sourceLabel(r: Reading): string {
+  if (r.source === "simulated") return "Simulated sensor reading";
+  const hour = new Date(r.time).toLocaleString([], { weekday: "short", hour: "numeric" });
+  return `Forecast model, ${hour}`;
+}
+
 export function StatusCard({ reading, verdict }: { reading: Reading; verdict: Verdict }) {
   const missed = verdict.groundOnlyStatus !== verdict.status;
   return (
     <section className="decision" aria-live="polite">
+      <p className={`source ${reading.source}`}>{sourceLabel(reading)}</p>
       <div className={`status ${verdict.status}`}>
         <div className="status-symbol" aria-hidden="true">{ICON[verdict.status]}</div>
         <div>
@@ -64,9 +72,9 @@ export function StatusCard({ reading, verdict }: { reading: Reading; verdict: Ve
             <time dateTime={reading.time}>Updated {new Date(reading.time).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}</time>
           </div>
           <div className="levels">
-            <LevelBox level={reading.upper} />
+            <LevelBox level={reading.upper} source={reading.source} />
             <div className="height-connector" aria-hidden="true"><span>above canopy</span></div>
-            <LevelBox level={reading.lower} />
+            <LevelBox level={reading.lower} source={reading.source} />
           </div>
         </div>
 
