@@ -1,0 +1,19 @@
+.record-info {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px;
+  margin: 12px 0; padding: 12px; border: 1px solid #ddd; border-radius: 8px; background: #fff;
+}
+.record-info legend { font-size: 0.8rem; color: #555; padding: 0 4px; }
+.record-info label { display: flex; flex-direction: column; gap: 4px; font-size: 0.8rem; }
+.record-info input { font: inherit; font-size: 1rem; padding: 8px; border: 1px solid #999; border-radius: 6px; }
+.filters { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 4px; }
+.filters button { padding: 6px 12px; font-size: 0.85rem; }
+.filters button.active { background: #1c1c1c; color: #fff; border-color: #1c1c1c; }
+.row-toggle {
+  border: none; background: none; padding: 0; font-size: inherit;
+  text-align: left; white-space: nowrap; text-decoration: underline dotted;
+}
+tr.open td { background: #fff; }
+tr.detail td { background: #fff; white-space: normal; padding: 8px 12px 12px; font-size: 0.85rem; line-height: 1.5; }
+tr.detail ul { margin: 0 0 8px; padding-left: 18px; }
+tr.detail p { margin: 4px 0; }
+.missed-flag { color: var(--stop); font-weight: 700; font-size: 0.75rem; }

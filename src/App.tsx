@@ -4,7 +4,7 @@ import { evaluate } from "./engine/evaluate";
 import { SCENARIOS, type Scenario } from "./data/scenarios";
 import { StatusCard } from "./components/StatusCard";
 import { LogTable } from "./log/LogTable";
-import { loadLog, saveLog } from "./log/log";
+import { loadLog, saveLog, withRecordInfo } from "./log/log";
 
 export default function App() {
   const [entries, setEntries] = useState<LogEntry[]>(loadLog);
@@ -17,7 +17,7 @@ export default function App() {
 
   function takeReading(s: Scenario) {
     const reading = { time: new Date().toISOString(), ...s.reading };
-    update([...entries, { reading, verdict: evaluate(reading) }]);
+    update([...entries, withRecordInfo({ reading, verdict: evaluate(reading) })]);
   }
 
   return (
