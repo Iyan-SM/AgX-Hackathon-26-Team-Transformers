@@ -4,6 +4,7 @@ import { riskLabel } from "../components/riskLabels";
 import { Explain } from "../glossary/Explain";
 import { downloadCsv, type LoggedEntry } from "./log";
 import { locationText } from "./place";
+import { RecordInsights } from "./RecordInsights";
 import "./log.css";
 
 type Filter = Status | "ALL";
@@ -51,6 +52,8 @@ export function LogTable({ entries, onClear }: { entries: LoggedEntry[]; onClear
           </button>
         ))}
       </div>
+
+      <RecordInsights entries={entries} />
 
       {rows.length === 0 ? (
         <p>{entries.length ? "No readings match this filter." : "No readings recorded yet."}</p>
