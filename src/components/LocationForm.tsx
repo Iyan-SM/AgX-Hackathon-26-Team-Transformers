@@ -1,15 +1,25 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 type Props = {
   initial: { lat: number; lon: number };
+  // The location currently loaded elsewhere (e.g. picked on the map); the fields follow it.
+  selected?: { lat: number; lon: number } | null;
   loading: boolean;
   onSubmit: (lat: number, lon: number) => void;
   onError: (message: string) => void;
 };
 
-export function LocationForm({ initial, loading, onSubmit, onError }: Props) {
-  const [lat, setLat] = useState(String(initial.lat));
-  const [lon, setLon] = useState(String(initial.lon));
+const fmt = (n: number) => String(Number(n.toFixed(4)));
+
+export function LocationForm({ initial, selected, loading, onSubmit, onError }: Props) {
+  const [lat, setLat] = useState(fmt(selected?.lat ?? initial.lat));
+  const [lon, setLon] = useState(fmt(selected?.lon ?? initial.lon));
+
+  useEffect(() => {
+    if (!selected) return;
+    setLat(fmt(selected.lat));
+    setLon(fmt(selected.lon));
+  }, [selected?.lat, selected?.lon]);
 
   function submit(event: React.FormEvent) {
     event.preventDefault();
@@ -43,7 +53,7 @@ export function LocationForm({ initial, loading, onSubmit, onError }: Props) {
     <div className="location-controls">
       <div className="location-actions">
         <button className="primary-action" type="button" onClick={useMyLocation} disabled={loading}>Use my current location</button>
-        <button className="secondary-action" type="button" onClick={() => onSubmit(initial.lat, initial.lon)} disabled={loading}>Use Davis demo location</button>
+        <button className="secondary-action" type="button" onClick={() => onSubmit(initial.lat, initial.lon)} disabled={loading}>Use Phoenix demo location</button>
       </div>
       <details>
         <summary>Enter coordinates instead</summary>
