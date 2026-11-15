@@ -8,13 +8,11 @@ import { ManualReadingForm } from "./components/ManualReadingForm";
 import { StatusCard } from "./components/StatusCard";
 import { LocationForm } from "./components/LocationForm";
 import { ForecastTable } from "./components/ForecastTable";
-import { RiskMap } from "./components/RiskMap";
 import { LogTable } from "./log/LogTable";
 import { loadLog, saveLog, withRecordInfo, type LoggedEntry } from "./log/log";
 import { getForecast, type Forecast } from "./log/openMeteo";
-import { locationText } from "./log/place";
 
-const DEMO_LOCATION = { lat: 33.453, lon: -112.0715 }; // Phoenix, so it shows on the Arizona map
+const DEMO_LOCATION = { lat: 38.5449, lon: -121.7405 };
 type View = "check" | "records";
 
 const VIEW_COPY: Record<View, { eyebrow: string; title: string; description: string }> = {
@@ -34,8 +32,6 @@ export default function App() {
   const [view, setView] = useState<View>("check");
   const [entries, setEntries] = useState<LoggedEntry[]>(loadLog);
   const [forecast, setForecast] = useState<Forecast | null>(null);
-  const [selectedLocation, setSelectedLocation] = useState<{ lat: number; lon: number } | null>(null);
-  const [mapOpen, setMapOpen] = useState(false);
   const [fieldResult, setFieldResult] = useState<{ id?: string; entry: LogEntry } | null>(null);
   const [forecastInfluenced, setForecastInfluenced] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -61,7 +57,6 @@ export default function App() {
   }
 
   async function loadForecast(lat: number, lon: number) {
-    setSelectedLocation({ lat, lon });
     setLoading(true);
     setError("");
     setForecast(null);
@@ -145,15 +140,10 @@ export default function App() {
               </div>
               <p>The location outlook adds nearby model conditions and upcoming changes to the field decision.</p>
             </div>
-            <LocationForm initial={DEMO_LOCATION} selected={selectedLocation} loading={loading} onSubmit={loadForecast} onError={setError} />
-            <details className="map-picker" onToggle={(event) => setMapOpen(event.currentTarget.open)}>
-              <summary>Or pick a spot on the Arizona spray-conditions map</summary>
-              {/* Mounted only when opened: the statewide grid costs ~420 Open-Meteo calls per load. */}
-              {mapOpen && <RiskMap onPick={loadForecast} marker={forecast?.location ?? selectedLocation} />}
-            </details>
+            <LocationForm initial={DEMO_LOCATION} loading={loading} onSubmit={loadForecast} onError={setError} />
             {loading && <p className="location-status" role="status">Loading location outlook…</p>}
             {!loading && forecast && (
-              <p className="location-status ready"><strong>Location ready</strong> · {locationText(forecast.location)} · Model updated {new Date(forecast.fetchedAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}</p>
+              <p className="location-status ready"><strong>Location ready</strong> · {forecast.location.lat.toFixed(4)}, {forecast.location.lon.toFixed(4)} · Model updated {new Date(forecast.fetchedAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}</p>
             )}
           </section>
           {error && <p className="form-error" role="alert">{error}</p>}

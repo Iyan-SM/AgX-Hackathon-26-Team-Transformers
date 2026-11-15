@@ -40,8 +40,7 @@ function sourceLabel(r: Reading, locationIncluded: boolean): string {
   if (r.source === "manual") return "On-site field reading";
   if (r.source === "simulated") return "Simulated sensor reading";
   const hour = new Date(r.time).toLocaleString([], { weekday: "short", hour: "numeric" });
-  const where = r.location?.place ? ` · ${r.location.place}` : "";
-  return `Forecast model, ${hour}${where}`;
+  return `Forecast model, ${hour}`;
 }
 
 export function StatusCard({ reading, verdict, locationIncluded = false }: { reading: Reading; verdict: Verdict; locationIncluded?: boolean }) {
