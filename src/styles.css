@@ -91,6 +91,19 @@ button:disabled { opacity: .5; cursor: default; }
 table { width: 100%; margin-top: 12px; border-collapse: collapse; font-size: .8rem; }
 th, td { padding: 9px 8px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
 th { color: var(--muted); font-size: .67rem; letter-spacing: .05em; text-transform: uppercase; }
+
+.forecast { margin-top: 32px; padding: 26px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); }
+.forecast h2 { margin: 0 0 18px; font-size: 1.18rem; letter-spacing: -.03em; }
+.forecast-form { display: grid; grid-template-columns: 1fr 1fr auto auto; align-items: end; gap: 9px; }
+.forecast-form label { display: grid; gap: 5px; color: var(--muted); font-size: .7rem; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; }
+.forecast-form input { width: 100%; min-height: 42px; padding: 8px 10px; border: 1px solid #bfc8bb; border-radius: 8px; background: #fff; color: var(--ink); font: inherit; font-size: .9rem; }
+.forecast-form input:focus { border-color: var(--green); outline: 3px solid #dbe9d7; }
+.forecast button { min-height: 42px; padding: 8px 12px; border: 1px solid var(--green); border-radius: 8px; background: var(--green); color: #fff; font-size: .8rem; font-weight: 750; }
+.forecast button[type="button"] { border-color: #bfc8bb; background: #fff; color: var(--ink); }
+.forecast-error { padding: 11px 13px; border-left: 4px solid var(--stop); background: #fff1ee; color: #7c1d17; font-size: .85rem; }
+.window { margin: 18px 0 12px; padding: 14px; border: 1px solid #bfd3bd; border-radius: 10px; background: #edf5e9; line-height: 1.45; }
+.forecast-note { margin: 16px 0 0; color: var(--muted); font-size: .75rem; line-height: 1.5; }
+
 footer { max-width: 600px; margin: 38px auto 0; color: var(--muted); font-size: .78rem; line-height: 1.5; text-align: center; }
 
 @media (max-width: 760px) {
@@ -102,6 +115,7 @@ footer { max-width: 600px; margin: 38px auto 0; color: var(--muted); font-size: 
   .scenarios { justify-content: flex-start; margin-top: 14px; }
   .decision-body { grid-template-columns: 1fr; }
   .reason-panel { border-right: 0; border-bottom: 1px solid var(--line); }
+  .forecast-form { grid-template-columns: 1fr 1fr; }
 }
 
 @media (max-width: 510px) {
@@ -114,4 +128,6 @@ footer { max-width: 600px; margin: 38px auto 0; color: var(--muted); font-size: 
   .status-symbol { width: 39px; height: 39px; font-size: 1.25rem; }
   .level { grid-template-columns: 1fr; gap: 10px; }
   .measurements { gap: 6px; }
+  .forecast { padding: 20px 16px; }
+  .forecast-form { grid-template-columns: 1fr; }
 }

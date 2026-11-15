@@ -4,6 +4,7 @@ import { evaluate } from "./engine/evaluate";
 import { SCENARIOS, type Scenario } from "./data/scenarios";
 import { StatusCard } from "./components/StatusCard";
 import { LogTable } from "./log/LogTable";
+import { ForecastPanel } from "./log/ForecastPanel";
 import { loadLog, saveLog } from "./log/log";
 
 export default function App() {
@@ -70,6 +71,8 @@ export default function App() {
       )}
 
       <LogTable entries={entries} onClear={() => update([])} />
+
+      <ForecastPanel onLog={(entry) => update([...entries, entry])} />
 
       <footer>
         Supports your decision; it does not replace the pesticide label, on-site checks, or regulations.
