@@ -119,10 +119,10 @@ export default function App() {
     <main className="app-shell">
       <header className="site-header">
         <div className="brand">
-          <div className="brand-mark" aria-hidden="true">S/W</div>
+          <div className="brand-mark" aria-hidden="true">W/N</div>
           <div>
             <p className="eyebrow">ORCHARD DRIFT INTELLIGENCE</p>
-            <h1>Spray or Wait?</h1>
+            <h1>Weather or Not</h1>
           </div>
         </div>
         <span className="mode">DECISION SUPPORT</span>

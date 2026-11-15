@@ -197,7 +197,7 @@ export function cancelReminder(id: string): void {
 
 // Demo: fire a sample alert a few seconds from now.
 export function testAlert(place: string, w: SafeWindow | undefined, delayMs = 5000): void {
-  const title = w ? `Spray window opens at ${fmtTime(w.start)}` : "Spray or Wait? test alert";
+  const title = w ? `Spray window opens at ${fmtTime(w.start)}` : "Weather or Not test alert";
   const body = w
     ? `${place}: forecast shows a GO window of ${w.hours} hour${w.hours === 1 ? "" : "s"}, until ${fmtTime(w.end)}. Take 5 ft and 30 ft readings before spraying.`
     : "Notifications are working.";
