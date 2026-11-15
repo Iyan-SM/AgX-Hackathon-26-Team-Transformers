@@ -202,7 +202,6 @@ export default function App() {
                 <button className="secondary-action" onClick={() => navigate("plan")}>Plan a better window</button>
               </div>
               <p className="save-message" aria-live="polite">{saveMessage}</p>
-              {forecast && <ForecastTable forecast={forecast} influencedDecision={forecastInfluenced} />}
             </div>
           )}
         </div>
