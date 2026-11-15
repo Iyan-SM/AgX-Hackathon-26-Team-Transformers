@@ -10,8 +10,9 @@ export type Level = {
   windHeightFt?: number; // set when wind comes from a different height, e.g. model 10 m wind
 };
 
-// "forecast": Open-Meteo weather model. "simulated": a demo scenario.
-export type Source = "forecast" | "simulated";
+// "forecast": Open-Meteo weather model. "manual": on-site readings entered by
+// an applicator. "simulated": a clearly labeled demo scenario.
+export type Source = "forecast" | "manual" | "simulated";
 
 export type Reading = {
   time: string; // ISO timestamp

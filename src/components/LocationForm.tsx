@@ -11,38 +11,48 @@ export function LocationForm({ initial, loading, onSubmit, onError }: Props) {
   const [lat, setLat] = useState(String(initial.lat));
   const [lon, setLon] = useState(String(initial.lon));
 
-  function submit(e: React.FormEvent) {
-    e.preventDefault();
-    const la = Number(lat);
-    const lo = Number(lon);
-    if (!Number.isFinite(la) || !Number.isFinite(lo)) {
-      onError("Enter latitude and longitude as numbers.");
+  function submit(event: React.FormEvent) {
+    event.preventDefault();
+    const parsedLat = Number(lat);
+    const parsedLon = Number(lon);
+    if (!Number.isFinite(parsedLat) || !Number.isFinite(parsedLon) || parsedLat < -90 || parsedLat > 90 || parsedLon < -180 || parsedLon > 180) {
+      onError("Enter a latitude from -90 to 90 and longitude from -180 to 180.");
       return;
     }
-    onSubmit(la, lo);
+    onSubmit(parsedLat, parsedLon);
   }
 
   function useMyLocation() {
     if (!navigator.geolocation) {
-      onError("This browser cannot share its location. Enter it by hand.");
+      onError("This browser cannot share its location. Enter coordinates instead.");
       return;
     }
     navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        setLat(pos.coords.latitude.toFixed(4));
-        setLon(pos.coords.longitude.toFixed(4));
-        onSubmit(pos.coords.latitude, pos.coords.longitude);
+      (position) => {
+        const nextLat = position.coords.latitude;
+        const nextLon = position.coords.longitude;
+        setLat(nextLat.toFixed(4));
+        setLon(nextLon.toFixed(4));
+        onSubmit(nextLat, nextLon);
       },
-      () => onError("Location permission denied. Enter it by hand."),
+      () => onError("Location permission was not available. Enter coordinates instead."),
     );
   }
 
   return (
-    <form className="location-form" onSubmit={submit}>
-      <label>Lat <input value={lat} onChange={(e) => setLat(e.target.value)} inputMode="decimal" /></label>
-      <label>Lon <input value={lon} onChange={(e) => setLon(e.target.value)} inputMode="decimal" /></label>
-      <button type="submit" disabled={loading}>{loading ? "Loading…" : "Update"}</button>
-      <button type="button" onClick={useMyLocation} disabled={loading}>Use my location</button>
-    </form>
+    <div className="location-controls">
+      <div className="location-actions">
+        <button className="primary-action" type="button" onClick={useMyLocation} disabled={loading}>Use my current location</button>
+        <button className="secondary-action" type="button" onClick={() => onSubmit(initial.lat, initial.lon)} disabled={loading}>Use Davis demo location</button>
+      </div>
+      <details>
+        <summary>Enter coordinates instead</summary>
+        <form className="location-form" onSubmit={submit}>
+          <label>Latitude <input value={lat} onChange={(event) => setLat(event.target.value)} inputMode="decimal" /></label>
+          <label>Longitude <input value={lon} onChange={(event) => setLon(event.target.value)} inputMode="decimal" /></label>
+          <button className="secondary-action" type="submit" disabled={loading}>{loading ? "Loading…" : "Load forecast"}</button>
+        </form>
+      </details>
+    </div>
   );
 }
