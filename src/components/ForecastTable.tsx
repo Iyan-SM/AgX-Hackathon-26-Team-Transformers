@@ -44,7 +44,7 @@ export function ForecastTable({ forecast }: { forecast: Forecast }) {
         </table>
       </div>
 
-      <p className="forecast-note">
+      <p className="note">
         Weather-model forecast from Open-Meteo: temperature at 2 m (7 ft) and 80 m (262 ft),
         wind at 10 m (33 ft) and 80 m. Inversions count only when the upper level is at least
         1°F warmer. Model data can miss conditions at your field, so confirm with an

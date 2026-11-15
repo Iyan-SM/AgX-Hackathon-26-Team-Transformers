@@ -1,4 +1,4 @@
-import type { Level, Reading, Source, Status, Verdict } from "../types";
+import type { Level, Reading, Status, Verdict } from "../types";
 
 const ICON: Record<Status, string> = { GO: "✓", CAUTION: "!", STOP: "✕" };
 const WORD: Record<Status, string> = { GO: "Go", CAUTION: "Caution", STOP: "Stop" };
@@ -13,8 +13,8 @@ function compassDirection(degrees: number): string {
   return directions[Math.round(degrees / 45) % directions.length];
 }
 
-function LevelBox({ level, source }: { level: Level; source: Source }) {
-  const windAt = level.windHeightFt && level.windHeightFt !== level.heightFt ? level.windHeightFt : null;
+function LevelBox({ level, source }: { level: Level; source: Reading["source"] }) {
+  const windAt = level.windHeightFt && level.windHeightFt !== level.heightFt ? ` (at ${level.windHeightFt} ft)` : "";
   return (
     <div className="level">
       <div className="height-label">
@@ -24,28 +24,24 @@ function LevelBox({ level, source }: { level: Level; source: Source }) {
       </div>
       <div className="measurements">
         <div><span>Temperature</span><strong>{level.tempF}°F</strong></div>
-        <div>
-          <span>Wind</span>
-          <strong>{level.windMph} mph{windAt && <small> at {windAt} ft</small>}</strong>
-        </div>
+        <div><span>Wind</span><strong>{level.windMph} mph{windAt && <small>{windAt}</small>}</strong></div>
         <div><span>From</span><strong>{compassDirection(level.windDirDeg)} <small>({level.windDirDeg}°)</small></strong></div>
       </div>
     </div>
   );
 }
 
-function timeLabel(r: Reading): string {
-  const d = new Date(r.time);
-  if (r.source === "forecast") {
-    return `Forecast for ${d.toLocaleString([], { weekday: "short", hour: "numeric" })}`;
-  }
-  return `Simulated, ${d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}`;
+function sourceLabel(r: Reading): string {
+  if (r.source === "simulated") return "Simulated sensor reading";
+  const hour = new Date(r.time).toLocaleString([], { weekday: "short", hour: "numeric" });
+  return `Forecast model, ${hour}`;
 }
 
 export function StatusCard({ reading, verdict }: { reading: Reading; verdict: Verdict }) {
   const missed = verdict.groundOnlyStatus !== verdict.status;
   return (
     <section className="decision" aria-live="polite">
+      <p className={`source ${reading.source}`}>{sourceLabel(reading)}</p>
       <div className={`status ${verdict.status}`}>
         <div className="status-symbol" aria-hidden="true">{ICON[verdict.status]}</div>
         <div>
@@ -73,7 +69,7 @@ export function StatusCard({ reading, verdict }: { reading: Reading; verdict: Ve
               <p className="section-kicker">TWO-HEIGHT VIEW</p>
               <h3>Conditions through the canopy</h3>
             </div>
-            <time dateTime={reading.time}>{timeLabel(reading)}</time>
+            <time dateTime={reading.time}>Updated {new Date(reading.time).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}</time>
           </div>
           <div className="levels">
             <LevelBox level={reading.upper} source={reading.source} />

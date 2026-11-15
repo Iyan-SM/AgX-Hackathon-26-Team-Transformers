@@ -38,7 +38,7 @@ export function LocationForm({ initial, loading, onSubmit, onError }: Props) {
   }
 
   return (
-    <form className="forecast-form" onSubmit={submit}>
+    <form className="location-form" onSubmit={submit}>
       <label>Lat <input value={lat} onChange={(e) => setLat(e.target.value)} inputMode="decimal" /></label>
       <label>Lon <input value={lon} onChange={(e) => setLon(e.target.value)} inputMode="decimal" /></label>
       <button type="submit" disabled={loading}>{loading ? "Loading…" : "Update"}</button>

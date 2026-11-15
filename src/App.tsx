@@ -1,29 +1,29 @@
 import { useEffect, useState } from "react";
-import type { LogEntry, Reading } from "./types";
+import type { Reading } from "./types";
 import { evaluate } from "./engine/evaluate";
 import { SCENARIOS, type Scenario } from "./data/scenarios";
 import { StatusCard } from "./components/StatusCard";
 import { LocationForm } from "./components/LocationForm";
 import { ForecastTable } from "./components/ForecastTable";
 import { LogTable } from "./log/LogTable";
-import { loadLog, saveLog } from "./log/log";
+import { loadLog, saveLog, withRecordInfo, type LoggedEntry } from "./log/log";
 import { getForecast, type Forecast } from "./log/openMeteo";
 
 // Default: Davis, CA (UC Davis / UC ANR). Replace with the demo farm's location.
 const DEFAULT_LOCATION = { lat: 38.5449, lon: -121.7405 };
 
 export default function App() {
-  const [entries, setEntries] = useState<LogEntry[]>(loadLog);
+  const [entries, setEntries] = useState<LoggedEntry[]>(loadLog);
   const [forecast, setForecast] = useState<Forecast | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   // A demo scenario the user picked; shown instead of the live forecast until cleared.
-  const [scenario, setScenario] = useState<{ id: string; entry: LogEntry } | null>(null);
+  const [scenario, setScenario] = useState<{ id: string; entry: LoggedEntry } | null>(null);
 
   const current = scenario?.entry ?? forecast?.hours[0] ?? null;
   const live = current?.reading.source === "forecast";
 
-  function update(next: LogEntry[]) {
+  function update(next: LoggedEntry[]) {
     setEntries(next);
     saveLog(next);
   }
@@ -47,7 +47,7 @@ export default function App() {
 
   function runScenario(s: Scenario) {
     const reading: Reading = { time: new Date().toISOString(), source: "simulated", ...s.reading };
-    const entry = { reading, verdict: evaluate(reading) };
+    const entry = withRecordInfo({ reading, verdict: evaluate(reading) });
     setScenario({ id: s.id, entry });
     update([...entries, entry]);
   }
@@ -55,7 +55,7 @@ export default function App() {
   // The forecast hour's time is when that hour starts; the log records when it was checked.
   function logCurrentForecast() {
     if (!current) return;
-    update([...entries, { ...current, reading: { ...current.reading, time: new Date().toISOString() } }]);
+    update([...entries, withRecordInfo({ ...current, reading: { ...current.reading, time: new Date().toISOString() } })]);
   }
 
   return (
@@ -79,22 +79,24 @@ export default function App() {
         <p>Compare conditions below and above the orchard canopy before you spray.</p>
       </section>
 
-      <section className="forecast location-panel" aria-labelledby="location-heading">
-        <p className="section-kicker">STEP 1</p>
-        <h2 id="location-heading">Choose your field</h2>
+      <section className="scenario-panel" aria-labelledby="location-heading">
+        <div>
+          <p className="section-kicker">STEP 1</p>
+          <h2 id="location-heading">Where are you spraying?</h2>
+        </div>
         <LocationForm
           initial={DEFAULT_LOCATION}
           loading={loading}
           onSubmit={loadForecast}
           onError={setError}
         />
-        {error && <p className="forecast-error">{error}</p>}
       </section>
+      {error && <p className="error">{error}</p>}
 
-      <section className="scenario-panel" aria-labelledby="scenario-heading">
+      <section className="scenario-panel demo-panel" aria-labelledby="scenario-heading">
         <div>
           <p className="section-kicker">DEMO</p>
-          <h2 id="scenario-heading">Or try a simulated sensor reading</h2>
+          <h2 id="scenario-heading">Simulated sensor readings (5 ft and 30 ft)</h2>
         </div>
         <div className="scenarios">
           {SCENARIOS.map((s) => (
@@ -124,7 +126,7 @@ export default function App() {
       ) : (
         <section className="empty-state">
           <span aria-hidden="true">↑</span>
-          <p>{loading ? "Loading conditions…" : "Choose a field or a demo reading to see the spray recommendation."}</p>
+          <p>{loading ? "Loading conditions…" : "Enter a location or pick a demo reading to see the spray recommendation."}</p>
         </section>
       )}
 
