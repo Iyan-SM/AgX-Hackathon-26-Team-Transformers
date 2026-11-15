@@ -18,9 +18,10 @@ export default function App() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   // A demo scenario the user picked; shown instead of the live forecast until cleared.
-  const [scenario, setScenario] = useState<LogEntry | null>(null);
+  const [scenario, setScenario] = useState<{ id: string; entry: LogEntry } | null>(null);
 
-  const current = scenario ?? forecast?.hours[0] ?? null;
+  const current = scenario?.entry ?? forecast?.hours[0] ?? null;
+  const live = current?.reading.source === "forecast";
 
   function update(next: LogEntry[]) {
     setEntries(next);
@@ -47,7 +48,7 @@ export default function App() {
   function runScenario(s: Scenario) {
     const reading: Reading = { time: new Date().toISOString(), source: "simulated", ...s.reading };
     const entry = { reading, verdict: evaluate(reading) };
-    setScenario(entry);
+    setScenario({ id: s.id, entry });
     update([...entries, entry]);
   }
 
@@ -58,16 +59,56 @@ export default function App() {
   }
 
   return (
-    <main>
-      <h1>Spray or Wait?</h1>
+    <main className="app-shell">
+      <header className="site-header">
+        <div className="brand">
+          <div className="brand-mark" aria-hidden="true">S/W</div>
+          <div>
+            <p className="eyebrow">ORCHARD DRIFT INTELLIGENCE</p>
+            <h1>Spray or Wait?</h1>
+          </div>
+        </div>
+        {current && (
+          <span className={live ? "mode live" : "mode"}>{live ? "LIVE FORECAST" : "SIMULATED SENSORS"}</span>
+        )}
+      </header>
 
-      <LocationForm
-        initial={DEFAULT_LOCATION}
-        loading={loading}
-        onSubmit={loadForecast}
-        onError={setError}
-      />
-      {error && <p className="error">{error}</p>}
+      <section className="intro" aria-labelledby="decision-heading">
+        <p className="eyebrow">FIELD DECISION SUPPORT</p>
+        <h2 id="decision-heading">See the air your ground station misses.</h2>
+        <p>Compare conditions below and above the orchard canopy before you spray.</p>
+      </section>
+
+      <section className="forecast location-panel" aria-labelledby="location-heading">
+        <p className="section-kicker">STEP 1</p>
+        <h2 id="location-heading">Choose your field</h2>
+        <LocationForm
+          initial={DEFAULT_LOCATION}
+          loading={loading}
+          onSubmit={loadForecast}
+          onError={setError}
+        />
+        {error && <p className="forecast-error">{error}</p>}
+      </section>
+
+      <section className="scenario-panel" aria-labelledby="scenario-heading">
+        <div>
+          <p className="section-kicker">DEMO</p>
+          <h2 id="scenario-heading">Or try a simulated sensor reading</h2>
+        </div>
+        <div className="scenarios">
+          {SCENARIOS.map((s) => (
+            <button
+              className={scenario?.id === s.id ? "scenario active" : "scenario"}
+              key={s.id}
+              onClick={() => runScenario(s)}
+              aria-pressed={scenario?.id === s.id}
+            >
+              {s.label}
+            </button>
+          ))}
+        </div>
+      </section>
 
       {current ? (
         <>
@@ -81,24 +122,18 @@ export default function App() {
           </div>
         </>
       ) : (
-        <p>{loading ? "Loading conditions…" : "Enter a location to get conditions."}</p>
+        <section className="empty-state">
+          <span aria-hidden="true">↑</span>
+          <p>{loading ? "Loading conditions…" : "Choose a field or a demo reading to see the spray recommendation."}</p>
+        </section>
       )}
 
       {forecast && <ForecastTable forecast={forecast} />}
 
-      <details className="scenarios">
-        <summary>Demo scenarios (simulated sensor readings at 5 ft and 30 ft)</summary>
-        <div className="scenario-buttons">
-          {SCENARIOS.map((s) => (
-            <button key={s.id} onClick={() => runScenario(s)}>{s.label}</button>
-          ))}
-        </div>
-      </details>
-
       <LogTable entries={entries} onClear={() => update([])} />
 
       <footer>
-        Supports your decision. Always follow the pesticide label, on-site checks and regulations.
+        Supports your decision; it does not replace the pesticide label, on-site checks, or regulations.
       </footer>
     </main>
   );
