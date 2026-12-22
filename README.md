@@ -3,12 +3,23 @@
 Decision-support tool that uses weather readings from two heights to tell a
 pesticide applicator whether it is safe to spray, and why.
 
-## Run it
+## Getting Started
 
-    npm install
-    npm run dev
+### Dependencies
+* Node.js
 
-## Who owns what
+### Installing & Executing
+
+* Download the repository to your local device. 
+* Unzip and navigate to the "AgX-Hackathon-26-Team-Transformers" folder in your terminal.
+* run command:
+```
+npm install
+npm run start
+```
+* Naviate to [http://localhost:5173](http://localhost:5173)
+
+## Structure
 
 | Branch   | Folders                    | Job |
 |----------|----------------------------|-----|
@@ -20,3 +31,11 @@ pesticide applicator whether it is safe to spray, and why.
 
 This tool supports the applicator's decision. It does not replace the
 pesticide label, on-site checks or regulations.
+
+## Authors
+
+Contributors names
+
+* Iyan Syeed-Miller
+* Harsh Patel
+* Patrick Luu
