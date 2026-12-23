@@ -2,6 +2,7 @@
 
 Decision-support tool that uses weather readings from two heights to tell a
 pesticide applicator whether it is safe to spray, and why.
+Prompt: [https://getconnecto.app/agx-hackday/challenges/1](https://getconnecto.app/agx-hackday/challenges/1)
 
 ## Getting Started
 
